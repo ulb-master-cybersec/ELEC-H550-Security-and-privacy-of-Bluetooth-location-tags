@@ -1,0 +1,21 @@
+# Generated report output
+/report/build/
+
+# TeX files produced by editors that do not use the configured build directory
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+
+# Editor and operating-system files
+*~
+*.swp
+.DS_Store
+Thumbs.db

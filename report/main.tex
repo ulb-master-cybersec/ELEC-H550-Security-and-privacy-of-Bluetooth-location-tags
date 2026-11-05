@@ -1,0 +1,56 @@
+% !TeX program = pdflatex
+\documentclass[a4paper,11pt]{article}
+
+\input{preamble}
+\input{metadata}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  \input{sections/00-abstract}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+\input{sections/01-introduction}
+
+\section{Background}
+\label{sec:background}
+\input{sections/02-background}
+
+\section{Related Work}
+\label{sec:related-work}
+\input{sections/03-related-work}
+
+\section{Research Questions}
+\label{sec:research-questions}
+\input{sections/04-research-questions}
+
+\section{Threat Model}
+\label{sec:threat-model}
+\input{sections/05-threat-model}
+
+\section{Methodology}
+\label{sec:methodology}
+\input{sections/06-methodology}
+
+\section{Results}
+\label{sec:results}
+\input{sections/07-results}
+
+\section{Discussion}
+\label{sec:discussion}
+\input{sections/08-discussion}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\input{sections/09-conclusion}
+
+\section*{Author Contributions}
+\input{sections/10-contributions}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

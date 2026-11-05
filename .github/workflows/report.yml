@@ -1,0 +1,44 @@
+name: Build LaTeX report
+
+on:
+  push:
+    paths:
+      - 'report/**'
+      - 'Makefile'
+      - '.github/workflows/report.yml'
+  pull_request:
+    paths:
+      - 'report/**'
+      - 'Makefile'
+      - '.github/workflows/report.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install LaTeX tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            make latexmk texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended lmodern
+
+      - name: Compile report
+        run: make report
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-pdf
+          path: report/build/main.pdf
+          if-no-files-found: error
