@@ -1,0 +1,64 @@
+% !TeX root = ../main.tex
+% SmartTag registration: message sequence and key derivation (Fab).
+% Requires: \usepackage{tikz} \usetikzlibrary{arrows.meta,calc}
+\begin{tikzpicture}[
+    font=\small,
+    head/.style={draw, thick, rounded corners=2pt, fill=gray!10,
+                 minimum width=2.6cm, minimum height=0.75cm, align=center},
+    msg/.style={-{Stealth[length=2mm]}, semithick},
+    key/.style={-{Stealth[length=2mm]}, very thick},
+    m/.style={font=\footnotesize, above, inner sep=1.5pt, align=center},
+    act/.style={font=\footnotesize, fill=white, draw=gray!60, rounded corners=1pt,
+                inner sep=2pt, align=center},
+    stage/.style={font=\footnotesize\bfseries, anchor=west, align=left},
+  ]
+  \def\T{2.6}\def\O{8.0}\def\S{13.4}
+  % stage bands: \band{top}{bottom}{label}
+  \newcommand{\band}[4]{\fill[#4] (-1.6,#1) rectangle (14.8,#2);
+     \node[stage] at (-1.55,{(#1+#2)/2}) {#3};}
+  \band{-0.6}{-4.15}{1. Key\\establishment}{gray!6}
+  \band{-4.15}{-5.05}{2. Owner--tag\\authentication}{white}
+  \band{-5.05}{-5.95}{3. Physical\\possession}{gray!6}
+  \band{-5.95}{-7.15}{4. Ownership\\check}{white}
+  \band{-7.15}{-9.0}{5. Finalisation}{gray!6}
+
+  % lifelines
+  \node[head] (t) at (\T,0) {SmartTag\\[-2pt]\footnotesize hardware key pair};
+  \node[head] (o) at (\O,0) {Owner phone\\[-2pt]\footnotesize SmartThings};
+  \node[head] (s) at (\S,0) {Samsung server\\[-2pt]\footnotesize knows tag's public key};
+  \foreach \x in {\T,\O,\S} \draw[gray, dashed] (\x,-0.4) -- (\x,-9.0);
+
+  % stage 1
+  \draw[msg] (\T,-0.95) -- node[m] {hash of serial number} (\O,-0.95);
+  \draw[msg] (\O,-1.55) -- node[m] {hash of serial number} (\S,-1.55);
+  \node[act] at (\S,-2.2) {looks up tag's public key,\\computes shared secret (ECDH)};
+  \draw[key] (\S,-2.95) -- node[m] {ECDH value + \textbf{shared secret}} (\O,-2.95);
+  \draw[msg] (\O,-3.45) -- node[m] {ECDH value} (\T,-3.45);
+  \node[act] at (\T,-3.85) {computes the same shared secret};
+
+  % stage 2
+  \draw[msg, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (\T,-4.6) -- node[m] {mutual authentication ($AK_o$), session key $GK_o$} (\O,-4.6);
+  % stage 3
+  \draw[msg] (\T,-5.5) -- node[m] {button pressed (encrypted with $GK_o$)} (\O,-5.5);
+  % stage 4
+  \draw[msg] (\O,-6.35) -- node[m] {serial number} (\S,-6.35);
+  \draw[msg] (\S,-6.85) -- node[m] {not registered to another account} (\O,-6.85);
+  % stage 5
+  \draw[msg] (\S,-7.55) -- node[m] {privacy ID configuration} (\O,-7.55);
+  \draw[msg] (\O,-7.95) -- node[m] {privacy ID configuration} (\T,-7.95);
+  \draw[msg] (\O,-8.75) -- node[m] {first location report\\(bonds tag to account)} (\S,-8.75);
+
+  % key derivation
+  \begin{scope}[yshift=-9.75cm]
+    \node[draw, thick, rounded corners=2pt, align=center, font=\footnotesize] (ms) at (1.0,-0.9)
+      {master secret\\ = first 16 bytes\\ of shared secret};
+    \node[draw, rounded corners=2pt, fill=gray!10, align=left, font=\footnotesize, anchor=west] (k4) at (4.1,-0.45)
+      {$AK_o$, $GK_o$ (owner), $\mathit{PIDK}$ (privacy IDs), $\mathit{ASK}$ (signature)\quad
+       \textit{owner, tag, presumably server}};
+    \node[draw, rounded corners=2pt, fill=gray!30, align=left, font=\footnotesize, anchor=west] (k2) at (4.1,-1.35)
+      {$AK_{no}$, $GK_{no}$ (non-owner, e.g.\ helper)\quad
+       \textit{tag and server only}};
+    \draw[msg] (ms.east) -- (k4.west);
+    \draw[msg] (ms.east) -- (k2.west);
+  \end{scope}
+\end{tikzpicture}
