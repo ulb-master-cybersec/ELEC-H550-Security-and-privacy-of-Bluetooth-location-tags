@@ -1,2 +1,153 @@
 % !TeX root = ../main.tex
-% Define only the technical concepts needed for the argument; cite sources.
+
+\subsection{Bluetooth Low Energy essentials}
+\label{sec:bg-ble}
+
+Location tags communicate over Bluetooth Low Energy (BLE). Two parts of the
+BLE stack matter for this report~\cite[\S2]{yu2024samsung}. The
+\emph{Generic Access Profile} (GAP) governs discovery: an \emph{advertiser}
+broadcasts \emph{advertisements} that any nearby \emph{observer} can receive
+without connecting, and a \emph{central} may then open a connection to the
+advertising \emph{peripheral}. Advertising is one-way, whereas a connection
+allows bidirectional exchange. The \emph{Generic Attribute Profile} (GATT)
+organises the data exchanged over such a connection: the peripheral exposes
+\emph{services}, each made of \emph{characteristics}, which can be readable,
+writable, or both~\cite[\S2, \S4.1]{yu2024samsung}. \\
+
+Every BLE device has an \emph{identity address}, either a public address
+that never changes or a random static address that stays constant while the
+device runs. To avoid being tracked through it, a device can instead
+advertise on \emph{random private addresses} that change over time. These
+are either non-resolvable, i.e.\ purely random, or \emph{resolvable} (RPAs),
+derived from a 16-byte \emph{Identity Resolving Key} (IRK): whoever holds the
+IRK can recognise all the RPAs of the device. IRKs are exchanged during
+\emph{pairing}; the simplest pairing method, \emph{Just Works}, does not
+authenticate the participants and has been abused to obtain a target's IRK
+stealthily~\cite[\S2]{yu2024samsung}.
+
+\subsection{Samsung Offline Finding and the Galaxy SmartTag}
+\label{sec:bg-samsung}
+
+Samsung's \emph{Offline Finding} (OF) feature, introduced in 2020 as part of
+Find My Mobile (FMM), locates a device that has no internet connection. It
+relies on \emph{helper devices} (Samsung phones and tablets, as well as
+some third-party devices that support the protocol), which relay the
+location of nearby lost devices to a Samsung server. Together, these helper
+devices form the \emph{OF network}, estimated at around 200~million active
+devices in 2022. The Galaxy SmartTag (2021) cannot connect to the internet
+at all, so beyond the BLE range of its owner's phone it can only be located
+through the OF network. Unlike phones, tags are registered and managed
+through the SmartThings app~\cite[\S1]{yu2024samsung}. \\
+
+Our description relies on \citet{yu2024samsung}, who present the first
+comprehensive reverse engineering of this protocol. Four parties take part
+(Figure~\ref{fig:samsung-overview}): the \emph{owner device}, the
+\emph{tag}, the \emph{helper device} and the \emph{vendor server}. Devices
+talk to the server over HTTPS, which the authors assume to be secure, and to
+each other over BLE~\cite[\S3]{yu2024samsung}.
+
+\begin{figure}[!ht]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/samsung_overview.tex}}
+    \caption{Parties and message flows in Samsung Offline Finding for a lost SmartTag. The advertisement (1) is received by helpers, which report it with their location (2); the owner retrieves the reports (3). The unauthorised observer is our addition: any BLE device in range receives the same broadcast. The unknown-tag detection exchanges are omitted. Author-created figure, simplified from \citet[Fig.~1, \S1, \S3]{yu2024samsung}.}
+  \label{fig:samsung-overview}
+\end{figure}
+\paragraph{Registration.}
+A tag is registered from the owner's SmartThings app in five stages
+(Figure~\ref{fig:samsung-registration}): key establishment, owner--tag
+authentication, proof of physical possession, ownership check and
+finalisation~\cite[\S3.1]{yu2024samsung}. The tag
+holds an elliptic-curve (Curve25519) key pair that is fixed for its
+lifetime and embedded in hardware, and the server knows at least its public
+key. The tag is identified by its serial number, which is the identity
+address of its BLE controller; during registration the owner's phone reads
+from the tag a SHA-256 hash of this address, which the server uses to look
+up the tag's public key. The owner's phone relays an ECDH key establishment
+between the tag and the server; the server then \emph{returns the resulting
+shared secret to the owner's phone}, so that the tag, the owner and Samsung
+all hold it. Since the authors had no access to the server code, they
+reconstructed this stage from the tag firmware and the traffic intercepted
+between the phone and the server~\cite[\S3.1]{yu2024samsung}.
+The first 16~bytes of this secret serve as a master secret from which six
+subkeys are derived. Four of them are computed by the owner, the tag and
+presumably the server: an authentication key $AK_o$ and a per-session GATT
+key $GK_o$ for the owner, a \emph{privacy key} $\mathit{PIDK}$ that
+generates the privacy IDs, and an advertisement signing key $\mathit{ASK}$.
+The two others, a non-owner authentication key $AK_{no}$ and a GATT session
+key derived from it, which encrypts commands sent by a non-owner device such
+as a helper, are derived only by the tag and the
+server~\cite[\S3.1]{yu2024samsung}. After mutual authentication with
+$AK_o$, the owner must press the tag's button (proof of physical
+possession), and the server checks that the tag is not registered to
+another account. Finally, the server sends the privacy ID configuration,
+which among other things sets the size of the tag's pool of privacy IDs, and
+the phone forwards it to the tag; the phone's first location report of the
+tag then bonds it to the owner's account and prevents anyone else from
+registering it. Samsung does not use standard BLE
+pairing for any of these steps~\cite[\S3.1]{yu2024samsung}.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/samsung_registration.tex}}
+  \caption{SmartTag registration: messages exchanged in the five stages and
+  keys derived from the shared secret. The bold arrow marks the step where
+  the server hands the shared secret to the owner's phone. Simplified,
+  author-created figure based on \citet[\S3.1, Fig.~2]{yu2024samsung}.}
+  \label{fig:samsung-registration}
+\end{figure}
+
+\paragraph{Tag states and rotating identifiers.}
+An unregistered tag advertises the service UUID \texttt{FD59}, a registered
+one \texttt{FD5A}~\cite[\S3.1]{yu2024samsung}. A registered tag enters a
+\emph{premature lost} state as soon as it is disconnected from its owner's
+phone or rebooted, becomes \emph{lost} after 15~minutes, and
+\emph{overmature lost} after 24~hours in lost mode
+(Figure~\ref{fig:samsung-states})~\cite[\S3.3, Table~1]{yu2024samsung}.
+Its advertisement is sent in clear and carries, among other fields, the tag
+state, an \emph{aging counter} (a timestamp shared by all synchronised tags,
+computed as $(t_{\mathrm{UTC}}-1593648000)/900$, i.e.\ incremented every
+15~minutes), an 8-byte \emph{privacy ID}, a byte with the battery level and
+a few flags, and a 4-byte signature computed with $\mathit{ASK}$ over the
+first 16~bytes. The privacy IDs of a tag form a pool generated
+deterministically from $\mathit{PIDK}$ and the configuration received at
+registration; at the time of the study the pool contained 1000~IDs. In premature lost and lost mode, the
+privacy ID changes every 15~minutes; in overmature lost mode it changes only
+once every 24~hours~\cite[\S3.3]{yu2024samsung}. Independently, the tag
+advertises on a random private BLE address, which changes every 15~minutes
+in lost mode and still changes regularly in
+overmature lost mode~\cite[\S4.1, \S4.4]{yu2024samsung}. \\
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/samsung_states.tex}}
+  \caption{Operating states of a SmartTag, rotation of its privacy ID, and when Samsung’s anti-tracking module can flag it as a tracker. Author-created figure based on \citet[\S3.3, \S4.4, Table~1]{yu2024samsung}; time axis not to scale.}
+  \label{fig:samsung-states}
+\end{figure} 
+
+\paragraph{Location reporting.}
+Helpers regularly scan for advertisements with UUID \texttt{FD5A}, keep the privacy IDs
+they observe in a local database, and only report tags in lost or overmature
+lost state, together with a location obtained from the Wi-Fi or GPS
+service~\cite[\S3.3]{yu2024samsung}. Before reporting, a helper obtains a JWE
+access token (valid for about 32~hours) through a challenge--response in which
+it signs a server nonce with an RSA-2048 key whose public key is certified by
+a Samsung certificate authority; the authors found this key embedded in a
+native library of the FMM app, so it is likely not unique per
+device~\cite[\S3.3]{yu2024samsung}. The owner then downloads the reports of
+its tag from the server~\cite[\S1]{yu2024samsung}. Since Samsung holds the key
+material needed to compute the privacy IDs of every registered tag, it can
+link these reports to the tag~\cite[\S4.3]{yu2024samsung}.
+\paragraph{Unknown tag detection.}
+To counter stalking, helpers look for unknown tags that follow them. FMM
+version~7.2.25.14 introduced a background anti-tracking module that
+identifies a tag only by the privacy ID in its advertisement and flags it as
+a tracker when two thresholds are met: the time since the tag was first
+seen, and the distance travelled while it stayed nearby. Because the privacy
+ID is the only identifier used, this module cannot follow a tag across a
+rotation, so in practice it only detects tags in overmature lost
+mode~\cite[\S4.4]{yu2024samsung}. Once an overmature lost tag has been flagged, the user of the helper can make
+it ring through the SmartThings app. Since a SmartTag only accepts
+authenticated commands and the helper does not hold $AK_{no}$, the server
+computes on its behalf the authentication values needed for this one
+connection and sends them to the helper, without ever revealing
+$AK_{no}$~\cite[\S1, \S3.4]{yu2024samsung}.
