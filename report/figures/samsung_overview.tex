@@ -1,0 +1,44 @@
+% !TeX root = ../main.tex
+% Samsung Offline Finding: parties and message flows (Fab).
+% Requires: \usepackage{tikz} \usetikzlibrary{arrows.meta,calc}
+\begin{tikzpicture}[
+    font=\small,
+    party/.style={draw, rounded corners=2pt, thick, fill=gray!10,
+                  minimum width=3.0cm, minimum height=1.1cm, align=center},
+    obs/.style={draw, rounded corners=2pt, thick, dashed,
+                minimum width=3.0cm, minimum height=1.1cm, align=center},
+    net/.style={-{Stealth[length=2.2mm]}, thick},
+    ble/.style={-{Stealth[length=2.2mm]}, thick, dashed},
+    gatt/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, densely dotted},
+    lbl/.style={font=\footnotesize, align=center, inner sep=2pt},
+    num/.style={circle, draw, thick, fill=white, inner sep=0.6pt, font=\scriptsize\bfseries},
+  ]
+  \node[party] (owner)  at (-5.8,1.6) {\textbf{Owner device}\\[-1pt]\footnotesize SmartThings app};
+  \node[party] (server) at (0,1.6)    {\textbf{Samsung server}};
+  \node[party] (helper) at (5.8,1.6)  {\textbf{Helper device}\\[-1pt]\footnotesize Samsung phone or tablet};
+  \node[party] (tag)    at (0,-1.6)   {\textbf{SmartTag}\\[-1pt]\footnotesize lost mode};
+  \node[obs]   (eve)    at (5.8,-1.6) {\textbf{Unauthorised}\\[-1pt]\textbf{observer}};
+
+  % (1) BLE advertisement, received by helpers and by anyone in range
+  \draw[ble] (tag.east) ++(0,0.25) -- node[num, pos=0.5] {1}
+       node[lbl, anchor=south east, pos=0.72] {advertisement\\(state, privacy ID)} (helper.south);
+  \draw[ble, gray!70!black] (tag.east) ++(0,-0.25) -- node[lbl, below, pos=0.5] {same broadcast} (eve.west|-{$(tag.east)+(0,-0.25)$});
+
+  % (2) helper -> server
+  \draw[net] (helper.west) -- node[num, pos=0.5] {2}
+       node[lbl, above=3pt, pos=0.5] {location report\\(HTTPS)} (server.east);
+
+  % (3) owner <-> server
+  \draw[net, {Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (owner.east) -- node[num, pos=0.5] {3}
+       node[lbl, above=3pt, pos=0.5] {registration,\\location query} (server.west);
+
+  % owner <-> tag
+  \draw[gatt] (owner.south) |- node[lbl, below=2pt, pos=0.72] {registration,\\connected mode} (tag.west);
+
+  % legend
+  \begin{scope}[shift={(-6.8,-3.5)}, font=\footnotesize]
+    \draw[net]  (0,0) -- (0.7,0);    \node[right] at (0.75,0) {internet (HTTPS)};
+    \draw[ble]  (3.9,0) -- (4.6,0);  \node[right] at (4.65,0) {BLE broadcast (anyone in range)};
+    \draw[gatt] (10.0,0) -- (10.7,0); \node[right] at (10.75,0) {BLE connection (GATT)};
+  \end{scope}
+\end{tikzpicture}
