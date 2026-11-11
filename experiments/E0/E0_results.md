@@ -62,6 +62,8 @@ WARNING: span is an observed bound, not the actual address rotation period.
 WARNING: a common payload or manufacturer identifier is not proof of tag identity.
 
 ~/Documents/CODE/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/experiments/E0/raw main ⇣                                                                                                                 E0 16:17:03
-❯
+❯ sha256sum E0_01.csv
+4af04e596019ac2365a6daa81304bd9cf6f86af65bbcda76ba65fd5df4696dd9  E0_01.csv
+
 
 ```
