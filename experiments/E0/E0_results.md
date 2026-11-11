@@ -80,3 +80,11 @@ We have **not** yet established the physical device identity beyond reasonable d
 - Additional Find My advertisement format: Chen et al., *Tracking You from a Thousand Miles Away! Turning a Bluetooth Device into an Apple AirTag Without Root Privileges*, USENIX Security 2025, Table 1, https://www.usenix.org/system/files/usenixsecurity25-chen-junming.pdf.
 
 **Companion evidence:** `E0_phase_summary.csv`, `E0_apple_advertisement_summary.csv`, `E0_findmy_candidate_rssi.png`.
+
+### Owner-device proximity
+
+During the E0 experiment, the AirTag was separated from its owner's iPhone, which was located in another city. The owner device was therefore outside Bluetooth communication range throughout the recording.
+
+The experiment was conducted using an unpaired ESP32-S3 acting as a passive BLE observer. No connection or pairing attempt was made with the AirTag.
+
+This condition remained constant during the baseline, target-present, and control phases. The AirTag's exact internal operating state was not independently verified.
