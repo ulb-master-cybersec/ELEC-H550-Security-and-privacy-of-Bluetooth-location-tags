@@ -1,45 +1,90 @@
-~/Documents/CODE/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/experiments/E0/raw main ⇣                                                                                                                 E0 16:16:35
-❯ sha224sum E0_01.csv
-580ae3b3bebc9967c0778bcf9826bba54b184825b238ada07a0b66fe  E0_01.csv
+# E0 — First Results: Passive BLE Scanner Validation
 
-~/Documents/CODE/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/experiments/E0/raw main ⇣                                                                                                                 E0 16:16:43
-❯ python ../ble_summarize.py E0_01.csv
-Observed addresses: 32
-address, count, payload_variants, first_utc, last_utc, observed_span_s, mean_rssi_dbm
-be:68:1a:09:56:03, 2597, 1, 2026-11-11T15:06:10.438000+00:00, 2026-11-11T15:16:12.922000+00:00, 602.5, -94.1
-be:32:01:60:1f:cd, 4714, 1, 2026-11-11T15:06:10.438000+00:00, 2026-11-11T15:16:12.753000+00:00, 602.3, -89.4
-88:c6:26:66:ee:28, 3321, 1, 2026-11-11T15:06:10.439000+00:00, 2026-11-11T15:16:12.886000+00:00, 602.4, -80.3
-bc:10:2f:69:8e:e0, 6995, 1, 2026-11-11T15:06:10.440000+00:00, 2026-11-11T15:15:19.472000+00:00, 549.0, -95.6
-34:10:12:40:0a:68, 5606, 5055, 2026-11-11T15:06:10.480000+00:00, 2026-11-11T15:16:12.774000+00:00, 602.3, -95.7
-24:10:12:40:0a:68, 2206, 1, 2026-11-11T15:06:10.507000+00:00, 2026-11-11T15:16:12.756000+00:00, 602.2, -95.7
-f0:70:4f:4c:b8:39, 2573, 1, 2026-11-11T15:06:10.570000+00:00, 2026-11-11T15:16:12.808000+00:00, 602.2, -89.1
-64:e7:d8:36:9d:d3, 448, 2, 2026-11-11T15:06:10.722000+00:00, 2026-11-11T15:16:12.387000+00:00, 601.7, -96.4
-e0:03:6b:dd:f8:31, 319, 2, 2026-11-11T15:06:10.804000+00:00, 2026-11-11T15:16:12.718000+00:00, 601.9, -97.5
-a0:6c:65:82:16:5b, 468, 2, 2026-11-11T15:06:11.398000+00:00, 2026-11-11T15:16:12.521000+00:00, 601.1, -96.2
-59:7d:ad:3d:f0:9e, 38, 1, 2026-11-11T15:06:11.418000+00:00, 2026-11-11T15:06:40.243000+00:00, 28.8, -95.7
-26:91:10:80:7c:6f, 6, 1, 2026-11-11T15:06:14.066000+00:00, 2026-11-11T15:06:37.527000+00:00, 23.5, -94.8
-27:e2:ed:f1:e6:20, 28, 1, 2026-11-11T15:06:14.998000+00:00, 2026-11-11T15:09:29.489000+00:00, 194.5, -98.3
-f1:23:fa:cf:0f:87, 157, 2, 2026-11-11T15:06:16.647000+00:00, 2026-11-11T15:16:09.936000+00:00, 593.3, -75.4
-1b:7e:f6:53:9f:a4, 5, 1, 2026-11-11T15:06:17.380000+00:00, 2026-11-11T15:06:26.870000+00:00, 9.5, -98.6
-9c:12:21:15:69:43, 189, 1, 2026-11-11T15:06:29.803000+00:00, 2026-11-11T15:15:40.258000+00:00, 550.5, -99.5
-51:96:18:3d:d2:4f, 567, 1, 2026-11-11T15:06:42.988000+00:00, 2026-11-11T15:14:12.473000+00:00, 449.5, -96.2
-33:b6:4d:94:0c:91, 149, 1, 2026-11-11T15:06:49.762000+00:00, 2026-11-11T15:14:12.518000+00:00, 442.8, -96.0
-80:c4:1b:7e:0b:2a, 7, 1, 2026-11-11T15:07:19.861000+00:00, 2026-11-11T15:07:22.666000+00:00, 2.8, -93.9
-88:a6:8d:48:24:ef, 1, 1, 2026-11-11T15:08:37.083000+00:00, 2026-11-11T15:08:37.083000+00:00, 0.0, -100.0
-2e:13:7b:d3:a7:31, 3, 1, 2026-11-11T15:08:40.662000+00:00, 2026-11-11T15:10:04.318000+00:00, 83.7, -98.3
-13:1b:eb:ab:84:1c, 187, 1, 2026-11-11T15:09:53.352000+00:00, 2026-11-11T15:16:04.959000+00:00, 371.6, -97.9
-31:0f:ba:6d:df:9f, 47, 1, 2026-11-11T15:11:09.976000+00:00, 2026-11-11T15:13:21.648000+00:00, 131.7, -97.3
-5c:d0:c9:9f:a8:e3, 139, 1, 2026-11-11T15:14:16.789000+00:00, 2026-11-11T15:16:12.726000+00:00, 115.9, -95.5
-34:1e:a2:77:c5:9d, 37, 1, 2026-11-11T15:14:17.632000+00:00, 2026-11-11T15:16:07.842000+00:00, 110.2, -95.5
-2a:e3:7b:c3:a4:f7, 51, 1, 2026-11-11T15:14:24.806000+00:00, 2026-11-11T15:16:12.754000+00:00, 107.9, -93.5
-e3:44:12:7c:16:aa, 8, 1, 2026-11-11T15:14:40.723000+00:00, 2026-11-11T15:15:00.770000+00:00, 20.0, -93.1
-22:d6:18:2e:63:7b, 47, 1, 2026-11-11T15:14:49.439000+00:00, 2026-11-11T15:16:12.848000+00:00, 83.4, -92.7
-d7:a8:f7:8a:14:9b, 6, 1, 2026-11-11T15:15:02.985000+00:00, 2026-11-11T15:15:25.040000+00:00, 22.1, -92.0
-62:bc:5c:e0:98:90, 24, 1, 2026-11-11T15:16:00.360000+00:00, 2026-11-11T15:16:12.471000+00:00, 12.1, -93.0
-70:73:60:48:c0:44, 1, 1, 2026-11-11T15:16:05.860000+00:00, 2026-11-11T15:16:05.860000+00:00, 0.0, -95.0
-d1:fc:1f:df:d7:44, 2, 1, 2026-11-11T15:16:05.872000+00:00, 2026-11-11T15:16:09.878000+00:00, 4.0, -92.5
-WARNING: span is an observed bound, not the actual address rotation period.
-WARNING: a common payload or manufacturer identifier is not proof of tag identity.
+**Course:** ELEC-H550 — Security and Privacy of Bluetooth Location Tags  
+**Capture date:** 11 November 2026  
+**Session:** `E0_01`  
+**Receiver:** One ESP32-S3 running our `BLE_Linkability_Scanner.ino` passive BLE sketch  
+**Raw evidence:** `experiments/E0/raw/E0_01.csv` (retained locally; excluded by repository `.gitignore`)
 
-~/Documents/CODE/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/experiments/E0/raw main ⇣                                                                                                                 E0 16:17:03
-❯
+## 1. Objective
+
+We evaluated whether an unpaired ESP32-S3 acting as a passive BLE observer could save timestamped advertisement reports and reveal changes associated with the controlled introduction and removal of our group-owned Apple AirTag. This is a scanner-validation experiment, **not** a demonstration of reidentification across address rotations or access to owner location reports.
+
+## 2. Setup and procedure
+
+We scanned continuously and logged BLE advertisements on the connected computer. The scanner was configured for passive scanning, with active scan requests and GATT connections disabled, nominal scan interval 100 ms, scan window 80 ms, and duplicate filtering requested off. We kept one scanner stationary. We recorded the actual timer stages as follows:
+
+| Phase | User-recorded elapsed-time boundary | Intended condition |
+|---|---|---|
+| Baseline | 00:00.00–02:20.48 | AirTag outside intended reception area |
+| Target present | 02:20.48–07:47.13 | AirTag placed about 1 m from scanner |
+| Control | 07:47.13–10:01.04 | AirTag removed from measurement position |
+
+The CSV spans **602.484 seconds** from its first to last record (15:06:10.438–15:16:12.922 UTC). This differs by about 1.44 seconds from the manually timed 10:01.04 experiment, so our phase splits use the manually reported elapsed boundaries **approximately anchored to the first CSV record**. Accurate event wall-clock timestamps were not included in the CSV. We have not inferred exact event times from radio data alone.
+
+## 3. Data integrity and collection quality
+
+- SHA-256: `4af04e596019ac2365a6daa81304bd9cf6f86af65bbcda76ba65fd5df4696dd9` (verified against the supplied checksum).
+- **30,946** timestamped BLE scanning reports; **32** distinct observed addresses.
+- All 11 CSV columns are populated in the imported rows, including timestamps, address/type, RSSI and raw payload in hexadecimal form.
+- The capture includes only host/controller scanning reports, not a loss-free PHY packet trace. The raw CSV cannot reveal how many malformed serial lines the logger rejected, if any.
+- There were two outlying `device_ms` readings inconsistent with the otherwise approximately monotonic scanner clock; we used host UTC/monotonic arrival timestamps for phase analysis. This did not materially affect the 10-minute phase totals.
+
+## 4. Results by phase
+
+| Phase | Total reports | Distinct addresses | Apple manufacturer reports | Find My-format candidate reports | Candidate median RSSI |
+|---|---:|---:|---:|---:|---:|
+| Baseline | 7,038 | 19 | 77 | 18 | -95.0 dBm |
+| Target Present | 17,483 | 19 | 243 | 114 | -66.0 dBm |
+| Control | 6,425 | 24 | 105 | 25 | -95 dBm |
+
+The same BLE address may be counted in several phases. A distinct address does **not** imply a distinct physical device.
+
+## 5. Candidate Find My advertisement
+
+A single observed random-type address, `f1:23:fa:cf:0f:87`, produced **157** reports with the 31-byte payload prefix `1E FF 4C 00 12 19`. Here `4C 00` is Apple's BLE company identifier, and `12 19` matches the historical Find My advertisement format described by Adam Catley and in the nRootTag research. The observed status byte after the prefix was `10`.
+
+This address is our **strongest AirTag candidate**, because its median RSSI changed substantially when we introduced our tag near the scanner:
+
+- Baseline: **18 reports; median −95 dBm**.
+- Target present: **114 reports; median −66 dBm**.
+- Control: **25 reports; median −95 dBm**.
+
+The median target-present signal was **29 dB stronger** than either other phase. This controlled change supports—but does not independently prove—the assignment of this radio source to our AirTag.
+
+**Important anomaly:** the same Find My-format address was still detected at approximately −95 dBm during both nominally 'absent' phases. Thus our removal did not completely eliminate the radio source from reception, or else it was not our AirTag. The signal also began becoming weak around **6:50–7:20 elapsed**, before the noted **7:47** removal boundary. Possible explanations include earlier movement/obstruction, differences between timer and physical events, or an unrelated transmitter. A repeat with reliable event annotations and better radio isolation is needed.
+
+## 6. Payload and identifier stability
+
+For the Find My-format candidate, we observed **one BLE address** and **two raw payload variants** over this 10-minute recording. The variants differed only in the **last byte** (`AB` versus `DF`); the first was last observed at **8:41.452** elapsed and the second first observed at **8:49.299** elapsed. The actual change happened somewhere between those sightings, not necessarily at the second timestamp.
+
+**No address rotation was observed for this candidate in E0.** We cannot infer its rotation period or claim successful linking across different addresses. A common vendor prefix identifies a message format, not an individual AirTag.
+
+## 7. Interpretation and limitations
+
+We have validated an operational ESP32-S3 + Python scanning/logging pipeline and have identified a strong Find My-format candidate with a substantial phase-associated RSSI change. The experiment supports a preliminary claim that our receiver can observe Find My-format BLE data without pairing.
+
+We have **not** yet established the physical device identity beyond reasonable doubt, confirmed that the tag was truly out of radio range during baseline/control, detected a BLE address rotation, measured AirTag-specific rotation timing, shown recognition after rotation, or evaluated the security of Apple's cloud reports or unwanted-tracker alerts.
+
+## 8. Next actions
+
+1. Repeat E0 with the device more effectively isolated in the absent phases; record the **actual wall-clock times** of introduction/removal, and keep the owner-phone condition fixed.
+2. Retain the full raw CSV locally. Save this Markdown file and the accompanying RSSI plot in the repository under `experiments/E0/`.
+3. Start E1 only after we can consistently attribute the Find My-format packet to our group-owned AirTag. For E1, use extended recordings spanning potential identifier changes rather than inferring rotation from a 10-minute test.
+
+## 9. Sources and provenance
+
+- Data: group capture `E0_01.csv`, 11 November 2026; manually recorded phase times provided by the group.
+- Scanner and analysis implementation: project repository, `experiments/E0/BLE_Linkability_Scanner.ino` and `ble_serial_logger.py`.
+- Apple Find My payload reference: Adam Catley, *Apple AirTag Reverse Engineering*, https://adamcatley.com/AirTag.
+- Additional Find My advertisement format: Chen et al., *Tracking You from a Thousand Miles Away! Turning a Bluetooth Device into an Apple AirTag Without Root Privileges*, USENIX Security 2025, Table 1, https://www.usenix.org/system/files/usenixsecurity25-chen-junming.pdf.
+
+**Companion evidence:** `E0_phase_summary.csv`, `E0_apple_advertisement_summary.csv`, `E0_findmy_candidate_rssi.png`.
+
+### Owner-device proximity
+
+During the E0 experiment, the AirTag was separated from its owner's iPhone, which was located in another city. The owner device was therefore outside Bluetooth communication range throughout the recording.
+
+The experiment was conducted using an unpaired ESP32-S3 acting as a passive BLE observer. No connection or pairing attempt was made with the AirTag.
+
+This condition remained constant during the baseline, target-present, and control phases. The AirTag's exact internal operating state was not independently verified.

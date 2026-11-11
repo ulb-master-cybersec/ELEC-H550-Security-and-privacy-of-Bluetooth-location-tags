@@ -1,0 +1,4 @@
+phase,duration_s_assumed,all_report_count,distinct_observed_addresses,apple_manufacturer_reports,findmy_candidate_reports,findmy_candidate_median_rssi_dbm,findmy_candidate_mean_rssi_dbm
+baseline,140.480,7038,19,77,18,-95.0,-93.33
+target_present,326.650,17483,19,243,114,-66.0,-68.41
+control,135.354,6425,24,105,25,-95,-94.48
