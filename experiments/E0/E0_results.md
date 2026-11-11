@@ -1,3 +1,23 @@
+# E0: First Results
+## Baseline : AirTag absent, 00:00,00 to 02:20,48
+I the AirTag well outside the scanner's BLE reception range. I have start the Python recording and a timer. From
+
+
+## Target present : AirTag 1 metre away, 02:20:48 to 07:47,13
+
+I have bring the AirTag into the room. I have placed it approximately 1 metre from the ESP32-S3, on a stationary surface. I recorded the exact introduction time. 
+
+## Control — AirTag removed 07:47,13 to 10:01,04
+
+I moved the AirTag out of radio reception range again. Noted the removal time. And continued the recording without changing the scanner setup.
+
+
+## Finish recording 10:01,04
+
+Ctrl+C once in the Python terminal. Then did the next commands
+
+
+```shell
 ~/Documents/CODE/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/experiments/E0/raw main ⇣                                                                                                                 E0 16:16:35
 ❯ sha224sum E0_01.csv
 580ae3b3bebc9967c0778bcf9826bba54b184825b238ada07a0b66fe  E0_01.csv
@@ -43,3 +63,5 @@ WARNING: a common payload or manufacturer identifier is not proof of tag identit
 
 ~/Documents/CODE/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/experiments/E0/raw main ⇣                                                                                                                 E0 16:17:03
 ❯
+
+```
