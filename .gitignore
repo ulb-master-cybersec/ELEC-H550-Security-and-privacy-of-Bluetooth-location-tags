@@ -1,5 +1,6 @@
 # Generated report output
 /report/build/
+/status/build/
 
 # TeX files produced by editors that do not use the configured build directory
 *.aux
