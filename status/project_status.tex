@@ -1,0 +1,404 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+\title{
+    \textbf{Security and Privacy of Bluetooth Location Tags}\\
+    \large ELEC-H550 - Project Status
+}
+
+\author{
+    Théo Houx \and
+    Brice Delcroix \and
+    Dimitri Meeus
+}
+
+\date{14 November 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Research Objectives}
+
+Our project investigates whether a Bluetooth location tag can be recognized
+or tracked by someone other than its owner, and how different location-tracking
+systems try to prevent unauthorized and unwanted tracking.
+
+Our research is organized around four questions:
+
+\begin{enumerate}
+    \item What information can an unauthorized observer obtain from
+    a Bluetooth location tag?
+
+    \item Under which conditions could a tag be recognized or tracked
+    over time?
+
+    \item What protections do different location-tracking systems implement
+    against unauthorized or unwanted tracking?
+
+    \item What limitations or vulnerabilities have scientific studies
+    identified in these protections?
+\end{enumerate}
+
+We primarily focus on Samsung SmartTag and Apple AirTag, with Tile as a
+potential complementary case study. Our approach combines a scientific
+literature review with practical Bluetooth Low Energy (BLE) measurements
+using an AirTag available to our group.
+
+\section{Literature Review and Preliminary Findings}
+
+\subsection{Samsung Offline Finding}
+
+Based on the work of Yu et al.~\cite{yu2024}, we studied the architecture
+of Samsung's Offline Finding system, including communication between
+the tag, the owner's device, helper devices and Samsung's servers.
+
+We identified several limitations discussed in the literature:
+
+\begin{itemize}
+    \item Weaknesses in the rotating privacy-ID mechanism.
+    \item Exposure of persistent identifiers through certain active
+    BLE interactions.
+    \item Limitations of unwanted-tracking detection.
+    \item Dependencies on the tag's operating state and the attacker's
+    capabilities.
+\end{itemize}
+
+We distinguish passive observation from attacks requiring active
+communication with the tag. We also consider affected firmware versions
+and corrections introduced following vulnerability disclosures.
+
+\subsection{Apple Find My}
+
+We studied the architecture of Apple's Find My network, including BLE
+advertisements, rotating cryptographic identifiers, encrypted location
+reports and unwanted-tracking detection mechanisms.
+
+The selected literature describes several limitations and attack scenarios,
+including temporary BLE identifier linkability, manipulation of advertisements,
+hardware and firmware compromise, and misuse of the crowdsourced finding
+network~\cite{roth2022,mayberry2023,eldridge2024,chen2025}.
+
+An important observation is the trade-off between privacy and
+unwanted-tracking detection. Frequent identifier rotation makes
+continuous recognition more difficult for an external observer, but
+may also complicate the detection of a tracker that accompanies someone
+over time.
+
+\subsection{BLE Linkability}
+
+We reviewed scientific research concerning BLE address randomization,
+advertising payloads and device recognition~\cite{becker2019,wu2024}.
+
+This research provides the methodological basis for our practical
+experiments. In particular, we distinguish between:
+
+\begin{itemize}
+    \item Recognizing a device category.
+    \item Recognizing a device through a temporarily stable identifier.
+    \item Recognizing the same physical device across identifier changes.
+\end{itemize}
+
+A common manufacturer identifier or advertising format is not sufficient
+to establish the identity of an individual device.
+
+\section{Experimental Methodology}
+
+Our experimental equipment consists of:
+
+\begin{itemize}
+    \item Two ESP32-S3 development boards.
+    \item One Apple AirTag.
+    \item A computer for recording and analyzing BLE advertisements.
+\end{itemize}
+
+We implemented a passive BLE scanner using Arduino and NimBLE.
+The scanner does not initiate connections, pairing or active scan
+requests. A Python program collects the advertising reports and
+stores them in CSV files.
+
+The scanner is configured with a scan interval of 100~ms and a scan
+window of 80~ms. Duplicate filtering is disabled to allow the collection
+of repeated advertising reports.
+
+The recorded information includes:
+
+\begin{itemize}
+    \item Host and ESP32 timestamps.
+    \item Observed BLE addresses and address types.
+    \item Received Signal Strength Indicator (RSSI).
+    \item Advertisement types and payload lengths.
+    \item Raw advertising payloads.
+\end{itemize}
+
+The AirTag is separated from its owner's iPhone, which is located
+in another city. This condition remains constant throughout our
+initial experiments. The exact internal operating state of the
+AirTag is not independently verified.
+
+Our experimental plan is divided into four parts, as presented
+in Table~\ref{tab:experiments}.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{l X l}
+        \toprule
+        \textbf{Experiment} & \textbf{Objective} & \textbf{Status} \\
+        \midrule
+        E0 & Validate the scanner and identify observable
+        AirTag advertisements. & Completed \\
+
+        E1 & Investigate address and payload changes over time.
+        & In progress \\
+
+        E2 & Evaluate recognition across identifier changes.
+        & Conditional \\
+
+        E3 & Investigate reception conditions and tracking
+        limitations. & Planned \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Experimental plan and current progress.}
+    \label{tab:experiments}
+\end{table}
+
+\section{Preliminary Experimental Results}
+
+\subsection{E0 - Scanner Validation}
+
+On 11 November 2026, we conducted our first controlled experiment
+to validate the ESP32-S3 BLE scanner.
+
+The experiment consisted of three phases:
+
+\begin{enumerate}
+    \item \textbf{Baseline:} the AirTag was located away from
+    the scanner.
+
+    \item \textbf{Target present:} the AirTag was positioned
+    approximately one metre from the ESP32-S3 on a stationary surface.
+
+    \item \textbf{Control:} the AirTag was removed from the measurement
+    position while the scanner continued recording.
+\end{enumerate}
+
+The scanner configuration remained unchanged throughout the
+experiment.
+
+Over approximately ten minutes, we collected 30,946 BLE advertising
+reports corresponding to 32 distinct observed Bluetooth addresses.
+These addresses do not necessarily correspond to 32 distinct
+physical devices.
+
+Among these observations, we identified a candidate address producing
+advertisements consistent with the Apple Find My advertising format
+described in the literature~\cite{catley,chen2025}.
+
+Table~\ref{tab:e0} presents the observations associated with this
+candidate during each experimental phase.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabularx}{\textwidth}{X r r r}
+        \toprule
+        \textbf{Phase} &
+        \textbf{Duration} &
+        \textbf{Reports} &
+        \textbf{Median RSSI} \\
+        \midrule
+        Baseline & 140.48 s & 18 & $-95$ dBm \\
+        AirTag at 1 m & 326.65 s & 114 & $-66$ dBm \\
+        AirTag removed & 133.91 s & 25 & $-95$ dBm \\
+        \bottomrule
+    \end{tabularx}
+    \caption{E0 observations associated with the candidate AirTag address.}
+    \label{tab:e0}
+\end{table}
+
+The median received signal strength increased by 29~dB when the
+AirTag was placed near the scanner and returned to its baseline
+level after removal.
+
+The advertising format and the controlled change in signal
+strength provide strong evidence that the candidate advertisements
+originated from our AirTag.
+
+During the recording, we observed two advertising payload variants
+differing only in their final byte, while the candidate Bluetooth
+address remained unchanged.
+
+These first results demonstrate that our passive observation system
+is operational and can collect information relevant to our research
+questions. However, they do not yet establish whether the AirTag can
+be recognized across Bluetooth address rotations.
+
+% Uncomment after copying the figure into the figures directory.
+%
+% \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=\textwidth]
+%         {figures/E0_findmy_candidate_rssi.png}
+%     \caption{RSSI measurements of the candidate AirTag advertisements
+%     throughout the three experimental phases.}
+%     \label{fig:e0-rssi}
+% \end{figure}
+
+\subsection{E1 - Identifier Rotation}
+
+We are currently conducting longer recording sessions to investigate
+changes in the AirTag's Bluetooth address and advertising payload.
+
+The measurements are performed with the AirTag approximately one
+metre from the ESP32-S3, maintaining consistent experimental
+conditions and keeping the owner's iPhone outside Bluetooth range.
+
+The final recording and analysis are still in progress.
+Consequently, no E1 results are included in this status report.
+
+\section{Current Limitations}
+
+Our practical experiments currently involve a single AirTag.
+Consequently, we cannot yet determine whether potentially identifying
+advertising fields are unique across several genuine AirTags of
+the same model.
+
+Furthermore, the ESP32-S3 provides BLE scanning reports rather
+than a complete radio-level packet capture. Some advertisements
+may therefore not be received or recorded.
+
+During E0, weak candidate advertisements remained observable even
+when the AirTag was away from the scanner. The experimental phase
+timestamps were also reconstructed approximately from the recorded
+timer values.
+
+Finally, our practical experiments focus on passive observation.
+Active attacks, cloud infrastructure vulnerabilities and
+unwanted-tracking protection bypasses are investigated through
+the scientific literature rather than reproduced experimentally.
+
+\section{Next Steps}
+
+Our next objective is to complete the E1 analysis and investigate
+changes in the AirTag's Bluetooth address and advertising payload
+across longer recording sessions.
+
+We also plan to use the second ESP32-S3 to investigate differences
+in reception conditions and the limitations introduced by incomplete
+observations.
+
+In parallel, we will consolidate our Samsung and Apple research
+into a common comparison table, using consistent criteria for:
+
+\begin{itemize}
+    \item Observable information.
+    \item Identifier rotation.
+    \item Attacker capabilities.
+    \item Privacy protections.
+    \item Unwanted-tracking detection.
+    \item Documented vulnerabilities and mitigations.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{l X}
+        \toprule
+        \textbf{Deadline} & \textbf{Planned work} \\
+        \midrule
+        20 November & Complete E1 analysis and determine E2 feasibility. \\
+        23 November & Complete feasible E3 measurements. \\
+        24 November & Consolidate the literature comparison and report structure. \\
+        4 December & Complete the first integrated report. \\
+        8 or 15 December & Project presentation. \\
+        21 December & Draft report submission. \\
+        15 January 2027 & Final report and practical work submission. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Proposed remaining schedule and official project deadlines.}
+    \label{tab:schedule}
+\end{table}
+
+\section{Individual Contributions}
+
+\paragraph{Théo Houx.}
+Analysis of Samsung Offline Finding, its security architecture,
+documented vulnerabilities, protections and supporting technical
+diagrams.
+
+\paragraph{Dimitri Meeus.}
+Analysis of Apple AirTag and Find My, scientific literature selection,
+documented attacks and cross-system comparison.
+
+\paragraph{Brice Delcroix.}
+BLE linkability research, experimental methodology, ESP32-S3 scanner
+implementation and validation, E0 measurements and ongoing E1 experiments.
+
+The source code, experimental documentation and LaTeX report are
+organized within our shared GitHub repository:
+
+\begin{center}
+    \href{https://github.com/ulb-master-cybersec/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags}
+    {ELEC-H550 - Security and Privacy of Bluetooth Location Tags}
+\end{center}
+
+\begin{thebibliography}{9}
+
+\bibitem{yu2024}
+T. Yu, J. Henderson, A. Tiu and T. Haines.
+\textit{Security and Privacy Analysis of Samsung's Crowd-Sourced
+Bluetooth Location Tracking System}.
+USENIX Security Symposium, 2024.
+
+\bibitem{becker2019}
+J. K. Becker, D. Li and D. Starobinski.
+\textit{Tracking Anonymized Bluetooth Devices}.
+Proceedings on Privacy Enhancing Technologies, 2019.
+
+\bibitem{roth2022}
+T. Roth, F. Freyer, M. Hollick and J. Classen.
+\textit{AirTag of the Clones: Shenanigans with Liberated Item Finders}.
+WOOT, 2022.
+
+\bibitem{mayberry2023}
+T. Mayberry, E.-O. Blass and E. Fenske.
+\textit{Blind My --- An Improved Cryptographic Protocol to Prevent
+Stalking in Apple's Find My Network}.
+Proceedings on Privacy Enhancing Technologies, 2023.
+
+\bibitem{eldridge2024}
+H. Eldridge, G. Beck, M. Green, N. Heninger and A. Jain.
+\textit{Abuse-Resistant Location Tracking: Balancing Privacy and
+Safety in the Offline Finding Ecosystem}.
+USENIX Security Symposium, 2024.
+
+\bibitem{chen2025}
+J. Chen, X. Ma, L. Luo and Q. Zeng.
+\textit{Tracking You from a Thousand Miles Away! Turning a Bluetooth
+Device into an Apple AirTag Without Root Privileges}.
+USENIX Security Symposium, 2025.
+
+\bibitem{wu2024}
+J. Wu et al.
+\textit{Finding Traceability Attacks in the Bluetooth Low Energy
+Specification and Its Implementations}.
+USENIX Security Symposium, 2024.
+
+\bibitem{catley}
+A. Catley.
+\textit{Apple AirTag Reverse Engineering}.
+Technical reference.
+\url{https://adamcatley.com/AirTag}
+
+\end{thebibliography}
+
+\end{document}
