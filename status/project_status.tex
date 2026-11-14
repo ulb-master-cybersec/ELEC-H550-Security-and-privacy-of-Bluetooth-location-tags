@@ -7,7 +7,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{graphicx}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \usepackage{float}
 
 \geometry{margin=2.5cm}
@@ -160,7 +160,7 @@ in Table~\ref{tab:experiments}.
         AirTag advertisements. & Completed \\
 
         E1 & Investigate address and payload changes over time.
-        & In progress \\
+        & Completed \\
 
         E2 & Evaluate recognition across identifier changes.
         & Conditional \\
@@ -254,17 +254,90 @@ be recognized across Bluetooth address rotations.
 %     \label{fig:e0-rssi}
 % \end{figure}
 
-\subsection{E1 - Identifier Rotation}
+\subsection{E1 - Identifier and Advertising Payload Changes}
 
-We are currently conducting longer recording sessions to investigate
-changes in the AirTag's Bluetooth address and advertising payload.
+Following E0, we conducted four longer recording sessions on 11, 13
+and 14 November 2026 to investigate the temporal stability of our AirTag's
+Bluetooth address and advertising payload. We used the same passive
+scanner, with the AirTag intended to remain stationary approximately
+one metre away and the owner's iPhone outside Bluetooth range.
 
-The measurements are performed with the AirTag approximately one
-metre from the ESP32-S3, maintaining consistent experimental
-conditions and keeping the owner's iPhone outside Bluetooth range.
+The four recordings cover 3~hours and 13~minutes of actual recorded time
+(rounded), distributed across three dates rather than one continuous
+capture. We collected 831,471 BLE advertising reports, including
+5,047 matching the Find My-format prefix used in E0. Of these,
+4,206 reports were associated with our principal target candidates.
 
-The final recording and analysis are still in progress.
-Consequently, no E1 results are included in this status report.
+We identified the most likely target in each session using the advertising
+format, the controlled experimental context, persistence and received signal
+strength. Table~\ref{tab:e1} summarizes the recordings. Address labels
+A, B and C represent three different observed candidate addresses, not
+three independently identified physical devices.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l l r r r c r@{}}
+        \toprule
+        \textbf{Session} & \textbf{Date} & \textbf{Span} &
+        \textbf{All reports} & \textbf{Target} & \textbf{Addr.} &
+        \textbf{RSSI} \\
+        \midrule
+        E1\_01 & 11 Nov & 30:09 & 128,983 & 659 & A & $-60$ \\
+        E1\_02 & 11 Nov & 54:26 & 258,357 & 1,177 & A & $-60$ \\
+        E1\_03 & 13 Nov & 53:11 & 227,746 & 1,151 & B & $-61$ \\
+        E1\_04 & 14 Nov & 55:01 & 216,385 & 1,219 & C & $-62$ \\
+        \midrule
+        Total & & 3:12:47 & 831,471 & 4,206 & & \\
+        \bottomrule
+    \end{tabular*}
+    \caption{E1 capture summary. Individual recorded spans are rounded to
+    the nearest second (min:s); the total is in h:min:s. Target counts
+    refer to principal candidate reports and RSSI values are medians in dBm.}
+    \label{tab:e1}
+\end{table}
+
+\paragraph{Advertising payload stability.}
+
+All principal candidate payloads were 31 bytes long. Within each
+recording, the observed Bluetooth address and the first 30 payload bytes
+remained unchanged, while only the final byte varied. We observed 13
+payload transitions in total. The nine intervals between successive
+observed transitions within individual sessions ranged from 895.963 to
+905.997~s, with a median of 899.982~s (approximately 15 minutes).
+The timing is consistent with the historical technical description of
+AirTag behavior~\cite{catley}, but it does not establish a 15-minute
+Bluetooth address rotation period.
+
+\paragraph{Changes between sessions.}
+
+The principal address and first 30 payload bytes were identical in
+both recordings on 11 November. Different principal addresses and
+payload bodies were observed on 13 and 14 November. Across the three
+candidate address groups, the first seven bytes (advertising format
+and observed status) were identical, whereas all bytes at offsets
+7--29 differed in each pairwise comparison. We did not observe a
+stable identifier-like byte in this region across the three groups.
+
+The changes occurred outside the recorded sessions under our target
+attribution. We therefore cannot determine the exact address rotation
+period, the number of intermediate rotations, or whether these different
+addresses can be linked using BLE measurements alone.
+
+\paragraph{Preliminary interpretation.}
+
+E1 supports short-term linkability by a nearby passive observer while
+an identifier remains stable. In particular, we observed a stable
+principal address and payload body throughout a recording of approximately
+55 minutes. However, recognizing a candidate across sessions using the
+controlled setup is not equivalent to independently reidentifying the
+same physical AirTag after an identifier change. Our results do not
+establish a bypass of Find My privacy protections or access to remote
+location reports.
+
+Our detailed results, methodology and raw-data references are available
+in the repository's
+\href{https://github.com/ulb-master-cybersec/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/blob/9a587a35edcd0cfeaad2dd8e23cf901fe5c3bc34/experiments/E1/E1_results.md}{E1 results document}.
 
 \section{Current Limitations}
 
@@ -282,6 +355,15 @@ when the AirTag was away from the scanner. The experimental phase
 timestamps were also reconstructed approximately from the recorded
 timer values.
 
+During E1, no principal address transition was directly recorded.
+The four discontinuous recordings do not establish the full identifier
+rotation period. Target attribution relies on the controlled experimental
+context, advertising format, persistence and RSSI, none of which provides
+independent identity ground truth. The firmware version and internal
+operating state were not independently verified. The behavior of the tag
+near its owner's iPhone was not evaluated, and the Find My-format filter
+may exclude other advertising modes.
+
 Finally, our practical experiments focus on passive observation.
 Active attacks, cloud infrastructure vulnerabilities and
 unwanted-tracking protection bypasses are investigated through
@@ -289,13 +371,17 @@ the scientific literature rather than reproduced experimentally.
 
 \section{Next Steps}
 
-Our next objective is to complete the E1 analysis and investigate
-changes in the AirTag's Bluetooth address and advertising payload
-across longer recording sessions.
+Following the initial E1 analysis, our next objective is to assess the
+feasibility of E2: recognition across identifier changes. We propose a
+continuous extended recording (for example, 26 hours if feasible) to
+observe an actual address transition. Ideally, a second group-controlled
+AirTag and independent identity ground truth would allow us to evaluate
+whether associations are correct rather than coincidental. This remains
+conditional on equipment availability and capture feasibility.
 
 We also plan to use the second ESP32-S3 to investigate differences
 in reception conditions and the limitations introduced by incomplete
-observations.
+observations (E3).
 
 In parallel, we will consolidate our Samsung and Apple research
 into a common comparison table, using consistent criteria for:
@@ -315,7 +401,7 @@ into a common comparison table, using consistent criteria for:
         \toprule
         \textbf{Deadline} & \textbf{Planned work} \\
         \midrule
-        20 November & Complete E1 analysis and determine E2 feasibility. \\
+        20 November & Determine E2 feasibility and attempt extended capture if feasible. \\
         23 November & Complete feasible E3 measurements. \\
         24 November & Consolidate the literature comparison and report structure. \\
         4 December & Complete the first integrated report. \\
@@ -331,17 +417,21 @@ into a common comparison table, using consistent criteria for:
 \section{Individual Contributions}
 
 \paragraph{Théo Houx.}
+
 Analysis of Samsung Offline Finding, its security architecture,
 documented vulnerabilities, protections and supporting technical
 diagrams.
 
 \paragraph{Dimitri Meeus.}
+
 Analysis of Apple AirTag and Find My, scientific literature selection,
 documented attacks and cross-system comparison.
 
 \paragraph{Brice Delcroix.}
+
 BLE linkability research, experimental methodology, ESP32-S3 scanner
-implementation and validation, E0 measurements and ongoing E1 experiments.
+implementation and validation, E0 and E1 measurements and preliminary
+analysis of advertising payload stability and identifier changes.
 
 The source code, experimental documentation and LaTeX report are
 organized within our shared GitHub repository:
@@ -352,6 +442,8 @@ organized within our shared GitHub repository:
 \end{center}
 
 \begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{2pt}
 
 \bibitem{yu2024}
 T. Yu, J. Henderson, A. Tiu and T. Haines.
