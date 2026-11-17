@@ -5,6 +5,7 @@ ELEC-H550 research project.
 | Directory | Purpose |
 | --- | --- |
 | `report/` | English LaTeX report, bibliography and final figures |
+| `status/` | LaTeX project status document |
 | `experiments/` | Future experimental code, configuration and data |
 
 ## Build the report
@@ -27,6 +28,10 @@ make report
 ```
 
 Output: `report/build/main.pdf`.
+
+To build the project status document, run `make status` from the repository root
+or `make pdf` from `status/`. Output: `status/build/project_status.pdf`.
+See [status/README.md](status/README.md) for details.
 
 ```sh
 make watch   # rebuild when report sources change

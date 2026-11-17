@@ -1,0 +1,9 @@
+observed_address,apple_reports,reports_baseline,reports_target_present,reports_control,example_prefix,median_rssi_dbm,findmy_format
+a0:6c:65:82:16:5b,220,52,129,39,0201061AFF4C0002,-96.5,False
+f1:23:fa:cf:0f:87,157,18,114,25,1EFF4C0012191076,-70,True
+62:bc:5c:e0:98:90,24,0,0,24,02011A0CFF4C0010,-93.0,False
+e3:44:12:7c:16:aa,8,0,0,8,1AFF4C001202AE02,-94.0,False
+80:c4:1b:7e:0b:2a,7,7,0,0,0201061AFF4C0002,-93,False
+d7:a8:f7:8a:14:9b,6,0,0,6,1AFF4C001202AE00,-92.0,False
+d1:fc:1f:df:d7:44,2,0,0,2,07FF4C0012020001,-92.5,False
+70:73:60:48:c0:44,1,0,0,1,02011A0DFF4C0016,-95,False
