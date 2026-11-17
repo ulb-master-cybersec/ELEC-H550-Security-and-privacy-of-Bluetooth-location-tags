@@ -1,2 +1,136 @@
 % !TeX root = ../main.tex
 % Add only results supported by sources or documented measurements.
+
+\subsection{Samsung SmartTag}
+\label{sec:res-samsung}
+
+The attacks presented below come from \citet[\S4]{yu2024samsung}. Following
+their adversary model~\cite[\S4, Table~2]{yu2024samsung}, an attack is
+\emph{passive} when the attacker only listens to BLE advertisements, and
+\emph{active} when the attacker also connects to the tag's GATT server.
+These results cover SmartTag firmware 1.01.26 and 1.02.06 and FMM versions
+prior to 7.2.24.12, except the anti-tracking module, which was analysed in
+FMM 7.2.25.14. Part of the server's behaviour was also inferred from
+intercepted traffic, since the authors had no access to its
+code~\cite[\S3, \S3.1, \S4.4]{yu2024samsung}.
+
+
+\paragraph{RQ1: information obtained by an unauthorised observer.}
+The scenario considered by \citet[\S4.1]{yu2024samsung} is a neighbour who
+observes a tag, passively or actively, to learn its owner's daily schedule.
+
+\textit{Attack~1: small privacy ID pool (passive).} A lost tag broadcasts its
+state, its aging counter and a privacy ID that rotates every 15~minutes,
+drawn from a pool of 1000~IDs, and a passive observer within BLE range can
+read all of these fields. Because the pool is small, the same privacy ID is
+likely to reappear after approximately $\sqrt{n}$ rotations, where $n$ is the
+pool size (birthday theorem). When it does, the observer can link the two
+sightings to the same tag~\cite[\S4.1]{yu2024samsung}. The observer thus learns that a
+given tag is present and, when one of its privacy IDs reappears, that the
+same tag has come back, but neither the owner's identity nor a permanent
+identifier of the tag.
+
+\textit{Attack~2: GATT server leaking the identity address (active).} The
+tag's GATT profile contains two characteristics that reveal its identity:
+\texttt{IDENTIFIER} holds the tag's identity address and
+\texttt{HASHED\_SERIAL\_NUMBER} its SHA-256 hash. Both values are static,
+unique to each tag and readable by any device that connects to
+it~\cite[\S4.1]{yu2024samsung}. Since this address is also the tag's serial
+number~\cite[\S3.1]{yu2024samsung}, it never changes: an attacker who
+connects to the tag at two different times reads the same value and can
+recognise the tag, even though its two temporary identifiers, the advertised
+address and the privacy ID, have rotated in between.
+
+\textit{Attack~3: DFU reboot (active).} The tag also exposes the Device
+Firmware Update (DFU) service of its nRF52 chipset, a default service
+provided for this chipset rather than part of Samsung's implementation.
+Enabling indication on its Buttonless DFU characteristic and writing
+\texttt{0x01} to it reboots the tag into DFU mode, where it advertises on its
+identity address plus one: the attacker only has to subtract one to obtain
+the tag's permanent address. If no firmware is received within about two
+minutes, the tag returns to lost mode, but with its aging counter reset
+to~0, so the server rejects its locations as too old and the owner can no
+longer locate it through the OF network~\cite[\S4.1]{yu2024samsung}.
+
+\textit{Attack~4: unintended pairing (active, then passive).} Samsung does
+not use standard BLE pairing~\cite[\S3.1]{yu2024samsung}, yet a tag running
+firmware 1.02.06 appears to accept pairing requests in the unauthenticated
+Just Works mode. By pairing once with the tag, an attacker obtains its
+identity address and its IRK, the key from which the tag's resolvable
+private addresses are derived. From then on, the attacker no longer needs to
+connect: it only listens to the tag's advertisements and uses the IRK to
+recognise each new address as belonging to the same tag, which is more
+stealthy than attack~2. The IRK also appears to persist across reboots and
+account switching, so the attacker keeps this ability even after the tag is
+registered to another account~\cite[\S4.1]{yu2024samsung}. 
+
+
+\paragraph{RQ2: conditions for recognising a tag over time.}
+Recognising a tag over time requires an identifier that stays the same
+between two observations. How long such an identifier remains stable depends
+on three conditions.
+
+\textit{The tag's state.} In lost mode, both temporary identifiers, the
+random address and the privacy ID, change every 15~minutes, so even
+Samsung's own anti-tracking module can follow a lost tag for at most
+15~minutes~\cite[\S4.4]{yu2024samsung}; longer-term linking is only possible
+when an ID from the pool reappears (attack~1). In overmature lost mode, the advertised random address still changes but
+the privacy ID changes only once a day, which is
+what lets the anti-tracking module reach its time and distance
+thresholds~\cite[\S3.3, \S4.4]{yu2024samsung}. Since this privacy ID is broadcast in clear, it is not only visible to the
+anti-tracking module: we infer that any third party with a Bluetooth receiver
+could also see the same ID for up to 24~hours and thus recognise an
+overmature tag during that time.
+
+\textit{The attacker's capabilities.} An active
+attacker can create its own identifier (attack~5). The
+\texttt{SUPPORTED\_CIPHER} characteristic, which holds the cipher used for
+BLE authentication (``AES128/CBC/PKCS7'' by default), is readable and
+writable, and a custom value overwrites the default one until the tag
+restarts. An attacker can therefore write a marker into it and later
+recognise the tag by reading it back, even though its addresses and privacy
+IDs have changed in the meantime~\cite[\S4.1]{yu2024samsung}. 
+
+\textit{The observer.} Samsung holds the key material needed to compute the
+privacy IDs of every registered tag, so it can link all the location reports
+of a lost tag, unlike Apple in Find My~\cite[\S4.3]{yu2024samsung}.
+
+
+\paragraph{RQ3: protections implemented by Samsung.}
+Most of these protections were introduced in
+Section~\ref{sec:bg-samsung}; we group them here by the threat they address.
+Against unauthorised observers, Samsung relies on four mechanisms: privacy
+IDs that rotate every 15~minutes; a privacy key $\mathit{PIDK}$, known only
+to the tag, its owner and Samsung, without which two IDs of the same tag
+cannot be linked; random private addresses instead of the fixed identity
+address; and authenticated access to the tag, which only accepts commands
+from its owner or from a helper authorised by the
+server~\cite[\S3.1, \S3.3, \S3.4, \S4.1]{yu2024samsung}. Against someone else
+taking control of a tag, registration requires proof of physical possession
+and an ownership check~\cite[\S3.1]{yu2024samsung}. Against unwanted tracking, helpers run an unknown tag detection based on
+time and distance thresholds, and a suspicious tag can be made to ring
+through the server~\cite[\S3.4, \S4.4]{yu2024samsung}. 
+
+\paragraph{RQ4: limitations of these protections.}
+The privacy protections against unauthorised observers are bypassed as
+shown above: the small pool weakens the rotation of privacy IDs, and the
+random addresses are defeated by the GATT leaks, the DFU reboot and the
+stolen IRK~\cite[\S4.1]{yu2024samsung}. The anti-stalking protection has two
+major limitations~\cite[\S4.4, \S5]{yu2024samsung}. First, it introduces a
+24-hour delay: since the anti-tracking module only links a tag through its privacy ID,
+it only recognises tags in overmature lost mode, so a tag that stays with its
+victim for less than 24~hours is never flagged; the authors note that this
+``provides ample time for the attacker to achieve its
+target''~\cite[\S5]{yu2024samsung}. Second, custom trackers evade it~\cite[\S4.4]{yu2024samsung}. Offline
+Samsung phones also broadcast privacy IDs so that they can be found, but the
+module ignores them. A custom BLE device that emulates an offline phone is
+therefore located by the network but never flagged. Alternatively, the authors obtained a tag's shared secret through a
+man-in-the-middle attack between the owner's phone and the server during
+registration; with it, an attacker can build a fake SmartTag whose privacy
+IDs are valid but rotate quickly, so the module never links them and the
+tag is never flagged. Finally, the authors disclosed these issues to Samsung, but only part of
+them were fixed in firmware 1.04.01: \texttt{IDENTIFIER} now only returns the
+serial number to authenticated devices and the unintended pairing was fixed,
+whereas the privacy ID pool keeps the same size, the DFU service remains
+vulnerable with no fix planned, and the update does not mention
+\texttt{SUPPORTED\_CIPHER}~\cite[\S1, \S4.5]{yu2024samsung}. 

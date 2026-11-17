@@ -50,13 +50,13 @@
 
   % key derivation
   \begin{scope}[yshift=-9.75cm]
-    \node[draw, thick, rounded corners=2pt, align=center, font=\footnotesize] (ms) at (1.0,-0.9)
-      {master secret\\ = first 16 bytes\\ of shared secret};
+    \node[draw, thick, rounded corners=2pt, align=center, font=\footnotesize] (ms) at (1.6,-1.1)
+      {shared secret};
     \node[draw, rounded corners=2pt, fill=gray!10, align=left, font=\footnotesize, anchor=west] (k4) at (4.1,-0.45)
-      {$AK_o$, $GK_o$ (owner), $\mathit{PIDK}$ (privacy IDs), $\mathit{ASK}$ (signature)\quad
+      {$AK_o$ (authentication), $GK_o$ (session), $\mathit{PIDK}$ (privacy IDs), $\mathit{ASK}$ (signature)\\
        \textit{owner, tag, presumably server}};
-    \node[draw, rounded corners=2pt, fill=gray!30, align=left, font=\footnotesize, anchor=west] (k2) at (4.1,-1.35)
-      {$AK_{no}$, $GK_{no}$ (non-owner, e.g.\ helper)\quad
+    \node[draw, rounded corners=2pt, fill=gray!30, align=left, font=\footnotesize, anchor=west] (k2) at (4.1,-1.75)
+      {$AK_{no}$ and its session key (commands from a non-owner, e.g.\ a helper)\\
        \textit{tag and server only}};
     \draw[msg] (ms.east) -- (k4.west);
     \draw[msg] (ms.east) -- (k2.west);
