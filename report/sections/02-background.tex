@@ -83,8 +83,8 @@ From this shared secret, six keys are then
 derived, each with its own role. Four of them are known to the owner, the
 tag and presumably the server: $AK_o$ lets the owner prove its identity to
 the tag, $GK_o$ encrypts the data they exchange during a session,
-$\mathit{PIDK}$ generates the privacy IDs, and $\mathit{ASK}$ signs the
-advertisements. The other two are known only to the tag and the server:
+$\mathit{PIDK}$ generates the privacy IDs, and $\mathit{ASK}$ protects the
+integrity of the advertisements. The other two are known only to the tag and the server:
 $AK_{no}$ and a session key derived from it, used when a non-owner device,
 such as a helper, sends a command to the tag~\cite[\S3.1]{yu2024samsung}.
 \\
@@ -118,9 +118,9 @@ phone or rebooted, becomes \emph{lost} after 15~minutes, and
 (Figure~\ref{fig:samsung-states})~\cite[\S3.3, Table~1]{yu2024samsung}.
 Its advertisement is sent in clear, so anyone nearby can read it. It
 contains, among other fields, the tag's state, an \emph{aging counter} (a
-timestamp that increases every 15~minutes), a \emph{privacy ID}, and a
-signature computed with $\mathit{ASK}$ that lets the owner and the server
-check that the data has not been modified. Each tag computes its privacy IDs from $\mathit{PIDK}$ and the settings
+timestamp that increases every 15~minutes), a \emph{privacy ID} and a short integrity checksum computed with the symmetric key
+$\mathit{ASK}$. The owner and the server, who also hold $\mathit{ASK}$, can
+thus check that the data has not been modified. Each tag computes its privacy IDs from $\mathit{PIDK}$ and the settings
 received at registration; they form a fixed list, or \emph{pool}, which
 contained 1000~IDs at the time of the study. In premature lost and lost mode, the
 privacy ID changes every 15~minutes; in overmature lost mode it changes only
@@ -165,8 +165,7 @@ far the user has travelled with it nearby. Because it only uses the privacy
 ID, the module loses track of a tag each time this ID changes, so in
 practice it only detects tags in overmature lost mode, whose privacy ID
 changes once a day~\cite[\S4.4]{yu2024samsung}. Once a tag has been flagged,
-the user can make it ring from the SmartThings app. The tag only obeys
-authenticated commands, and the helper does not have the key $AK_{no}$
-needed for this. The server therefore computes the values needed for this
+the user can make it ring from the SmartThings app. Ringing is a protected command that the tag only accepts when it is authenticated, 
+and the helper does not have the key $AK_{no}$ needed for this. The server therefore computes the values needed for this
 single connection and sends them to the helper, without ever revealing
 $AK_{no}$ itself~\cite[\S1, \S3.4]{yu2024samsung}.

@@ -66,15 +66,19 @@ registered to another account~\cite[\S4.1]{yu2024samsung}.
 
 
 \paragraph{RQ2: conditions for recognising a tag over time.}
-Recognising a tag over time requires an identifier that stays the same
-between two observations. How long such an identifier remains stable depends
-on three conditions.
+To recognise a tag over time, an observer must link two observations of
+it. This does not require an identifier that never changes. A tag has two
+temporary identifiers, its BLE address and its privacy ID, and it is enough
+that one of them stays the same while the other changes, as in overmature
+lost mode below~\cite[\S4.4]{yu2024samsung}. What an observer can link depends on three conditions.
 
 \textit{The tag's state.} In lost mode, both temporary identifiers, the
 random address and the privacy ID, change every 15~minutes, so even
 Samsung's own anti-tracking module can follow a lost tag for at most
-15~minutes~\cite[\S4.4]{yu2024samsung}; longer-term linking is only possible
-when an ID from the pool reappears (attack~1). In overmature lost mode, the advertised random address still changes but
+15~minutes~\cite[\S4.4]{yu2024samsung}; a passive observer who relies only on
+these two identifiers can link a lost tag over a longer period only when
+an ID from the pool reappears (attack~1); the active attacks of RQ1 and
+attack~5 below do not depend on this rotation. In overmature lost mode, the advertised random address still changes but
 the privacy ID changes only once a day, which is
 what lets the anti-tracking module reach its time and distance
 thresholds~\cite[\S3.3, \S4.4]{yu2024samsung}. Since this privacy ID is broadcast in clear, it is not only visible to the
@@ -100,12 +104,13 @@ of a lost tag, unlike Apple in Find My~\cite[\S4.3]{yu2024samsung}.
 Most of these protections were introduced in
 Section~\ref{sec:bg-samsung}; we group them here by the threat they address.
 Against unauthorised observers, Samsung relies on four mechanisms: privacy
-IDs that rotate every 15~minutes; a privacy key $\mathit{PIDK}$, known only
-to the tag, its owner and Samsung, without which two IDs of the same tag
-cannot be linked; random private addresses instead of the fixed identity
-address; and authenticated access to the tag, which only accepts commands
-from its owner or from a helper authorised by the
-server~\cite[\S3.1, \S3.3, \S3.4, \S4.1]{yu2024samsung}. Against someone else
+IDs that rotate every 15~minutes (only once a day in overmature lost mode); a privacy key $\mathit{PIDK}$, known only
+to the tag, its owner and Samsung, without which the privacy IDs alone
+cannot be linked to each other; random private addresses instead of the fixed identity
+address; and authentication for the tag's protected
+commands, such as ringing it, which it only accepts from its owner or from
+a helper authorised by the server; other GATT characteristics, however,
+remain open to any device that connects (attacks~2--5)~\cite[\S3.1, \S3.3, \S3.4, \S4.1]{yu2024samsung}. Against someone else
 taking control of a tag, registration requires proof of physical possession
 and an ownership check~\cite[\S3.1]{yu2024samsung}. Against unwanted tracking, helpers run an unknown tag detection based on
 time and distance thresholds, and a suspicious tag can be made to ring
@@ -113,20 +118,22 @@ through the server~\cite[\S3.4, \S4.4]{yu2024samsung}.
 
 \paragraph{RQ4: limitations of these protections.}
 The privacy protections against unauthorised observers are bypassed as
-shown above: the small pool weakens the rotation of privacy IDs, and the
-random addresses are defeated by the GATT leaks, the DFU reboot and the
-stolen IRK~\cite[\S4.1]{yu2024samsung}. The anti-stalking protection has two
+shown above. A passive observer can link a tag when one of its privacy IDs reappears from the small pool, and an active attacker can recognise a tag despite its changing addresses and privacy IDs through the GATT leaks, 
+the DFU reboot, the stolen IRK or the \texttt{SUPPORTED\_CIPHER} marker~\cite[\S4.1]{yu2024samsung}. The anti-stalking protection has two
 major limitations~\cite[\S4.4, \S5]{yu2024samsung}. First, it introduces a
 24-hour delay: since the anti-tracking module only links a tag through its privacy ID,
-it only recognises tags in overmature lost mode, so a tag that stays with its
-victim for less than 24~hours is never flagged; the authors note that this
+it only recognises tags in overmature lost mode, which a tag reaches only
+after more than 24~hours away from its owner's phone. Until then, the tag is
+never flagged, however long it has been with its victim; the authors note that this
 ``provides ample time for the attacker to achieve its
 target''~\cite[\S5]{yu2024samsung}. Second, custom trackers evade it~\cite[\S4.4]{yu2024samsung}. Offline
 Samsung phones also broadcast privacy IDs so that they can be found, but the
 module ignores them. A custom BLE device that emulates an offline phone is
-therefore located by the network but never flagged. Alternatively, the authors obtained a tag's shared secret through a
-man-in-the-middle attack between the owner's phone and the server during
-registration; with it, an attacker can build a fake SmartTag whose privacy
+therefore located by the network but never flagged. Alternatively, when registering a tag of their own,
+the authors intercepted the traffic between their own phone and the server.
+Since the server sends the tag's shared secret to the owner's phone, they
+obtained it this way, without having to extract any key from the tag's
+hardware. A stalker can do the same with their own tag and build a fake SmartTag whose privacy
 IDs are valid but rotate quickly, so the module never links them and the
 tag is never flagged. Finally, the authors disclosed these issues to Samsung, but only part of
 them were fixed in firmware 1.04.01: \texttt{IDENTIFIER} now only returns the
