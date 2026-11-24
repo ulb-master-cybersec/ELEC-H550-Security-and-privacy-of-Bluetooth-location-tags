@@ -1,2 +1,30 @@
 % !TeX root = ../main.tex
 % Summarise supported conclusions and justified next steps.
+
+Both Apple and Samsung rely on BLE advertisements and participating phones to locate an offline tag. Their principal differences concern the representation and authentication of the advertised identity and the cryptographic role of the backend. Apple uses a rotating public key, allowing finders to encrypt reports without having an owner-specific secret. Samsung's implementation, as reconstructed in the group's report, derives rotating privacy IDs and authentication values from key material shared among the relevant parties at registration. The tag and server establish a secret using ECDH over Curve25519, with the owner device acting as an intermediary. Samsung can associate reports with registered tags because it possesses or can derive the relevant identity information.
+
+Samsung's advertisement contains an authentication value computed from a symmetric secret and truncated to four bytes in the studied format. Although the source calls this field a signature, it is not an asymmetric digital signature; it is more accurately described as a truncated symmetric authentication value. Its presence alone does not establish that every replay is rejected or that every GATT characteristic requires authentication. The group's Samsung report documents historical unauthenticated characteristic access, unintended pairing, and a DFU-related identity disclosure. These are specific implementation failures, not evidence that all BLE access is unprotected.
+
+The Samsung state machine also differs from Apple's. On the tested SmartTag, separation or reboot initiates premature lost mode, lost mode follows after 15 minutes, and overmature lost mode follows after a further 24 hours in lost mode. The privacy ID rotates approximately every 15 minutes before the overmature state and once daily in that state; the BLE address continues to rotate. The studied anti-tracking module uses the privacy ID to associate observations, so its ability to detect a tag depends strongly on this state transition. This does not imply that all observers are incapable of linking rotating IDs by other means, nor that the time spent near a victim equals the time elapsed since owner separation.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Security dimension} & \textbf{Apple AirTag (studied implementation)} & \textbf{Samsung SmartTag (studied implementation)} \\
+    \midrule
+    Advertised identity & Rotating P-224 public key, partly encoded in the BLE address & Rotating privacy ID derived from a configured pool; separate random BLE address \\
+    Beacon-origin authentication & Finder-side authenticity gap documented for custom beacons & Truncated symmetric authentication field verifiable with relevant secret material \\
+    Report confidentiality and trust & Owner-side decryption of encrypted reports in the intended model & Server holds identity-resolution material; report confidentiality depends on the configuration and protocol \\
+    Local linkability & Same advertised identity recognisable within its use period & Repeated privacy IDs and historical interface disclosures permit linkage \\
+    Historical identifier rotation & Approximately daily for the separated AirTag in early observations & Approximately 15 minutes in lost mode; daily privacy ID in overmature lost mode \\
+    Unwanted-tracking detection & Phone observation-based alerts and tag acoustic warning; custom-beacon weaknesses documented & Privacy-ID-based detector and server-authorised sound commands; state and custom-tracker limitations documented \\
+    Embedded attacks & Physical nRF fault injection and firmware modification; update downgrade demonstrated & Historical DFU and GATT vulnerabilities; physical security findings require model-specific verification \\
+    Evidence basis & Catley, Roth, Mayberry, Briggs, Chen and Alamleh [1--6] & Group documents reporting Yu et al.'s results [7,8], supported by cross-vendor discussion [6] \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparative security properties. All findings are scoped to the studied implementations and do not assert contemporary exploitability.}
+  \label{tab:comparative-security}
+\end{table}
+
+Returning to RQ1, both devices expose radio-level identifiers and status information; neither normal BLE advertisement should be equated with a plaintext geographic location report. Regarding RQ2, both designs seek to reduce straightforward long-term recognition through rotation, but the supplied studies reveal different sources of linkability. For RQ3, Apple emphasises owner-side cryptographic confidentiality, while Samsung's studied design uses shared secret material and server-mediated identity resolution and commands. Regarding RQ4, Apple's documented beacon-origin gap, unwanted-tracking limitations and hardware findings differ from the SmartTag-specific identifier disclosures and state-dependent detector weaknesses. The two systems therefore illustrate complementary rather than identical failure modes. Robust offline finding requires explicit protection of device identity, report confidentiality and integrity, embedded firmware, and the safety of non-consenting individuals.
