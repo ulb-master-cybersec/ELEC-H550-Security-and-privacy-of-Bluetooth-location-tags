@@ -1,2 +1,8 @@
 % !TeX root = ../main.tex
 % Compare relevant primary research, including assumptions and limitations.
+
+\subsection{Apple}
+
+Catley's reverse-engineering investigation [1] documents the physical components, operating states and radio interfaces of the original AirTag. Roth et al. [4] extend this work with experiments on the hardware protection of the nRF52832, firmware modification and the wireless update mechanism. Together, these sources establish the embedded-system foundations for the present analysis. Catley's document is a technical investigation rather than a peer-reviewed publication.
+
+Mayberry et al. [2] examine the mismatch between Find My's privacy properties and its unwanted-tracking detection mechanism. They propose Blind My, a cryptographic protocol designed to constrain the creation of valid tracking identities while preserving anonymity. Briggs and Geeng [3] take a complementary approach: their BLE-Doubt application classifies observed trajectories to detect suspicious trackers. Chen et al. [5] investigate the ability of ordinary Bluetooth-equipped devices to participate in Find My without root privileges, expanding the threat beyond dedicated tracking accessories. Finally, Alamleh et al. [6] organise BLE tracker vulnerabilities across the tracker, helper, owner application and cloud service, and compare Apple and Samsung. We use their cross-vendor findings alongside the more specific primary experiments rather than treating all results as equally generalisable.
