@@ -61,7 +61,7 @@ Four parties participate in the offline finding protocol: the owner device, the 
   \node[anchor=west,font=\footnotesize] at (9.7,-1.15) {BLE connection};
 \end{tikzpicture}%
 }
-\caption{Parties and message flows in Apple Find My. The finder estimates its own location and the owner decrypts the returned report. Author-created diagram based on [2, Fig.~1; 5, Fig.~1].}
+\caption{Parties and message flows in Apple Find My. The finder estimates its own location and the owner decrypts the returned report. Author-created diagram based on [2,5].}
 \label{fig:airtag-findmy-architecture}
 \end{figure}
 
@@ -114,7 +114,7 @@ The relevant distinction is that the reported position is the finder's estimated
     Verify integrity and decrypt\\the location report};
 \end{tikzpicture}%
 }
-\caption{Simplified cryptographic sequence of location reporting and retrieval in Apple's Find My network. The finder and owner independently derive the same shared secret through ECDH. Internal report encoding, detailed key derivation parameters and account-level access controls are omitted. Author-created diagram based on [2, \S2.2, Fig.~1; 5, \S2.2].}
+\caption{Simplified cryptographic sequence of location reporting and retrieval in Apple's Find My network. The finder and owner independently derive the same shared secret through ECDH. Internal report encoding, detailed key derivation parameters and account-level access controls are omitted. Author-created diagram based on [2,5].}
 \label{fig:airtag-findmy-crypto}
 \end{figure}
 
@@ -134,11 +134,11 @@ The relevant distinction is that the reported position is the finder's estimated
     Hint / trailing field & Additional field; its complete purpose was not established in Catley's early investigation. \\
     \bottomrule
   \end{tabularx}
-  \caption{Semantic layout of the long Find My advertisement, based on [1, p. 9; 2, Table 1; 5, Table 1]. Short Apple advertisements of the same message family must not automatically be classified as genuine AirTags.}
+  \caption{Semantic layout of the long Find My advertisement, based on [1,2,5]. Short Apple advertisements of the same message family must not automatically be classified as genuine AirTags.}
   \label{tab:long-findmy-layout}
 \end{table}
 
-Tag states and rotating identifiers. Catley identifies nine operating states or activities in the original AirTag software [1, p. 3]. These include persistent registration and connection conditions as well as transient actions, and should not be interpreted as an exhaustive, mutually exclusive firmware state machine. Table 2 describes the observations.
+Tag states and rotating identifiers. Catley identifies nine operating states or activities in the original AirTag software [1]. These include persistent registration and connection conditions as well as transient actions, and should not be interpreted as an exhaustive, mutually exclusive firmware state machine. Table 2 describes the observations.
 
 \begin{table}[htbp]
   \centering
@@ -157,7 +157,7 @@ Tag states and rotating identifiers. Catley identifies nine operating states or 
     Precision finding & UWB ranging is used for local owner-directed finding. \\
     \bottomrule
   \end{tabularx}
-  \caption{AirTag states reported by Catley [1, p. 3]. The internal lost state is not equivalent to manually marking an item as lost in the Find My application.}
+  \caption{AirTag states reported by Catley [1]. The internal lost state is not equivalent to manually marking an item as lost in the Find My application.}
   \label{tab:airtag-states}
 \end{table}
 
@@ -206,7 +206,7 @@ Tag states and rotating identifiers. Catley identifies nine operating states or 
 
 Catley's early observations report disconnected advertisements at approximately two-second intervals, a daily change of the advertised public key and address, and changes in a trailing field approximately every 15 minutes. These are three different time scales: message transmission, key rotation and field changes. The measurements are firmware-dependent; Briggs and Geeng also report irregular reception behaviour and variable address lifetimes in their experiments [1,3]. Catley initially observed a three-day separation threshold for an audible alert, but Roth et al. report that an update in June 2021 reduced the warning interval to a random window between eight and 24 hours. This historical change illustrates why warning timings cannot be treated as fixed specifications of the current product [4].
 
-subsection{Samsung}
+\subsection{Samsung}
 
 \subsubsection{Bluetooth Low Energy essentials}
 \label{sec:bg-ble}
