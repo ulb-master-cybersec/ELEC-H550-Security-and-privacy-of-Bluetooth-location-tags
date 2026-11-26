@@ -1,3 +1,36 @@
 % !TeX root = ../main.tex
-% Document the literature method and the experimental method once confirmed.
-% Experimental code and data belong in ../../experiments/, not this directory.
+\subsection{Literature and evidence}
+
+We reviewed technical and scientific analyses of Apple's Find My and
+Samsung's Offline Finding alongside work on BLE traceability. We compared the
+information available at each interface, the observer's capabilities, the
+protections and the limitations reported for the versions studied. We use our
+capture data to assess what is observable in our own setup.
+
+\subsection{Passive BLE measurements}
+
+We used an ESP32-S3 scanner in passive mode with a nominal 80\,ms scan
+window every 100\,ms and requested that duplicate filtering be disabled.
+We logged the receiver-reported address and address type, payload, reception
+time and RSSI.
+An observation is a scan report received by our software. Report counts
+therefore depend on reception and may include repeated advertisements.
+
+In E0 we recorded a baseline, brought our AirTag close to the scanner and
+then moved it away to check whether an observed Find My candidate responded
+to the change in placement. Phase boundaries were estimated from manual
+timing. In E1 we recorded four separate sessions with the AirTag about
+1\,m from the scanner. In E2 we left the same stationary AirTag about
+1\,m in front of the scanner during a single uninterrupted recording.
+The owner's phone remained out of range during E1 and E2.
+
+We screened reports for the documented 31-byte long Find My advertisement
+format~\citep{catley2021airtag,chen2025tracking}. This identifies candidate
+reports from the message family. We used changes in placement in E0 and
+time, counts and RSSI in E1 and E2 to assess association with the group tag.
+For E2, we used the two most frequently reported candidate addresses after
+excluding malformed matching records. Around their transition we compared the
+gap measured on the host's monotonic clock with the typical inter-report
+interval and checked for competing candidates and for shared or changing
+payload fields. The capture notes
+and analysis script are in the repository under \path{experiments/}.

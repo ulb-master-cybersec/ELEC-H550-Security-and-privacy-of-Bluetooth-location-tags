@@ -1,2 +1,26 @@
 % !TeX root = ../main.tex
-% Interpret evidence, answer the research questions and discuss limitations.
+Our measurements show that a passive observer can recognise repeated
+advertisements during a stable identity period. In E2, the stationary
+setup, short gap, similar local RSSI and absence of another candidate near
+the transition support attributing A and B to our AirTag. The remaining
+shared advertisement fields identify the message format or status.
+We found no shared device-specific value across that particular transition.
+The approximately 15-minute trailing-byte changes in E1 and E2 are separate
+from the address change observed in E2.
+Their timing is consistent with Catley's observations~\citep{catley2021airtag}.
+
+The single-tag setup helps attribute the transition and limits what we can
+infer about linkability in a busier environment. Timing and RSSI can narrow
+the candidate set. They may be ambiguous when several similar tags are
+nearby, and RSSI can vary with propagation and device orientation. We
+observed one transition during continuous capture and did not record the
+firmware version. The observations therefore support neither a general
+rotation period nor a quantitative estimate of how often an observer
+could link identities across rotations. A controlled capture with several
+independently labelled AirTags would help test attribution under ambiguity.
+
+Identifier rotation and unwanted-tracking detection address distinct
+privacy goals. Rotation limits recognition of an advertised identity,
+while a safety detector needs evidence that the same object remains near
+someone over time. Our receiver measured advertisements. Evaluating
+these safety alerts would require a separate experiment.

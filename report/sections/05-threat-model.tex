@@ -1,2 +1,14 @@
 % !TeX root = ../main.tex
-% Define assets, adversary capabilities, prior access and trust assumptions.
+Our experimental observer is within BLE reception range. It can record
+advertising addresses, payloads, reception times and signal strength. It has
+no owner credentials, pairing history, derivation keys or access to
+crowdsourced location reports. We keep the receiver passive throughout the
+experiments.
+
+We distinguish detecting a known message format, recognising a recurring
+advertised identity and associating different advertised identities with one
+physical tag. In our measurements, we know the placement and ownership of the
+tag. A receiver deployed without that context may draw different conclusions
+from the same advertisements. In the literature review, we also consider
+malicious owners and adversaries with active or physical access, using the
+capabilities assumed in each source.

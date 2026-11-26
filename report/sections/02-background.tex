@@ -33,41 +33,41 @@ noticed~\cite[\S2]{yu2024samsung}.
 
 \subsubsection{AirTag hardware and operating principles}
 
-The original AirTag contains a Nordic nRF52832 system-on-chip (SoC), an Apple U1 chip, external serial flash, an accelerometer, an audio amplifier and a speaker, together with power-management circuitry and antennas. A SoC integrates a processor and peripheral functions into a single integrated circuit. The nRF52832 executes the main application firmware and provides the BLE and Near Field Communication (NFC) interfaces. The U1 handles Ultra-Wideband (UWB) ranging. The external 32-Mbit NOR flash is connected through a Serial Peripheral Interface (SPI), and contains firmware-related data, including U1 firmware images [1,4].
+The original AirTag contains a Nordic nRF52832 system-on-chip (SoC), an Apple U1 chip, external serial flash, an accelerometer, an audio amplifier and a speaker, together with power-management circuitry and antennas. A SoC integrates a processor and peripheral functions into a single integrated circuit. The nRF52832 executes the main application firmware and provides the BLE and Near Field Communication (NFC) interfaces. The U1 handles Ultra-Wideband (UWB) ranging. The external 32-Mbit NOR flash is connected through a Serial Peripheral Interface (SPI), and contains firmware-related data, including U1 firmware images~\citep{catley2021airtag,roth2022airtag}.
 
-These radio interfaces serve different purposes. BLE supports communication with the owner's phone and advertisements for offline finding. NFC operates over a very short range and exposes information through a URL used in the lost-item recovery process. UWB supports Precision Finding, in which a compatible owner device estimates the distance and direction to the AirTag. Neither NFC nor UWB is required for a passer-by's phone to report the location of a distant owner's tag through Find My. The AirTag itself has no GPS receiver or cellular connection [1,4].
+These radio interfaces serve different purposes. BLE supports communication with the owner's phone and advertisements for offline finding. NFC operates over a very short range and exposes information through a URL used in the lost-item recovery process. UWB supports Precision Finding, in which a compatible owner device estimates the distance and direction to the AirTag. Neither NFC nor UWB is required for a passer-by's phone to report the location of a distant owner's tag through Find My. The AirTag itself has no GPS receiver or cellular connection~\citep{catley2021airtag,roth2022airtag}.
 
-The hardware design is relevant to security because the nRF and U1 have different firmware-protection mechanisms. The nRF's Access Port Protection (APPROTECT) restricts access through the Serial Wire Debug (SWD) interface, which is used for debugging and programming the microcontroller. Roth et al. found that the U1 bootloader verifies the signatures of its firmware images, even though those images are stored in readable external flash. A readable firmware image therefore does not imply that an arbitrary modified image can be executed [4]
+The hardware design is relevant to security because the nRF and U1 have different firmware-protection mechanisms. The nRF's Access Port Protection (APPROTECT) restricts access through the Serial Wire Debug (SWD) interface, which is used for debugging and programming the microcontroller. Roth et al. found that the U1 bootloader verifies the signatures of its firmware images, even though those images are stored in readable external flash. A readable firmware image therefore does not imply that an arbitrary modified image can be executed~\citep{roth2022airtag}
 
 \subsubsection{Apple Find My and the AirTag}
 
-Four parties participate in the offline finding protocol: the owner device, the lost device (here an AirTag), a finder device and Apple's backend. A finder is a participating Apple device that detects an advertisement and reports its own estimated location. An unauthorised observer may receive the same advertisement without participating in the legitimate protocol. Figure 1 distinguishes these roles and the communication channels involved [2,4,5]
+Four parties participate in the offline finding protocol: the owner device, the lost device (here an AirTag), a finder device and Apple's backend. A finder is a participating Apple device that detects an advertisement and reports its own estimated location. An unauthorised observer may receive the same advertisement without participating in the legitimate protocol. Figure~\ref{fig:airtag-findmy-architecture} distinguishes these roles and the communication channels involved~\citep{mayberry2023blind,roth2022airtag,chen2025tracking}.
 
 % FIGURE 1 — Architecture and message flows
 \begin{figure}[H]
 \centering
 \resizebox{0.70\linewidth}{!}{\input{figures/apple_location.tex}}
-\caption{Parties and message flows in Apple Find My. The finder estimates its own location and the owner decrypts the returned report. Author-created diagram based on [2,5].}
+\caption{Parties and message flows in Apple Find My. The finder estimates its own location and the owner decrypts the returned report. Author-created diagram based on~\citep{mayberry2023blind,chen2025tracking}.}
 \label{fig:airtag-findmy-architecture}
 \end{figure}
 
-\textbf{Registration.} An unregistered AirTag is associated with an Apple account through an owner device. The tag and the owner establish the cryptographic material needed for subsequent offline finding. A device-specific master beacon key supports the derivation of rotating keys; the owner's devices can obtain the necessary secret material through the Apple ecosystem. Registration also creates an account association that prevents a different owner from registering the same tag merely by performing a hardware reset. The supplied sources describe these properties but do not provide a complete message-by-message registration transcript comparable to the Samsung registration protocol in [7]. We therefore distinguish documented ownership and key-management properties from undocumented implementation details [1,4]
+\textbf{Registration.} An unregistered AirTag is associated with an Apple account through an owner device. The tag and the owner establish the cryptographic material needed for subsequent offline finding. A device-specific master beacon key supports the derivation of rotating keys; the owner's devices can obtain the necessary secret material through the Apple ecosystem. Registration also creates an account association that prevents a different owner from registering the same tag merely by performing a hardware reset. The supplied sources describe these properties but do not provide a complete message-by-message registration transcript comparable to the Samsung registration protocol described by Yu et al.~\citep{yu2024samsung}. We therefore distinguish documented ownership and key-management properties from undocumented implementation details~\citep{catley2021airtag,roth2022airtag}.
 
-\textbf{Cryptographic construction.} A key pair consists of a private key and its corresponding public key. The public key can be disclosed, whereas the private key must remain secret. Find My uses the NIST P-224 elliptic curve for the public-key material of the studied advertisements. A key derivation function (KDF) allows parties holding the relevant secret to derive successive cryptographic values. We denote the public key associated with a rotation period by $P_i$ and its private counterpart by $d_i$. An owner can derive the keys needed to recognise and decrypt reports for its device; a local observer learns only the public material. [2,4]
+\textbf{Cryptographic construction.} A key pair consists of a private key and its corresponding public key. The public key can be disclosed, whereas the private key must remain secret. Find My uses the NIST P-224 elliptic curve for the public-key material of the studied advertisements. A key derivation function (KDF) allows parties holding the relevant secret to derive successive cryptographic values. We denote the public key associated with a rotation period by $P_i$ and its private counterpart by $d_i$. An owner can derive the keys needed to recognise and decrypt reports for its device; a local observer learns only the public material~\citep{mayberry2023blind,roth2022airtag}.
 
-\textbf{Location reporting.} When a separated AirTag advertises $P_i$, a finder estimates its location and generates an ephemeral key pair, i.e. a temporary pair used for the reporting operation. Through elliptic-curve Diffie–Hellman (ECDH), it obtains shared key material that can also be derived by the holder of $d_i$. It encrypts the location data with AES-128-GCM, a symmetric authenticated-encryption scheme, and uploads the resulting report together with a lookup index derived from the advertised key. The owner queries the server for reports indexed by the expected public-key hashes and decrypts them locally. SHA-256 is used as the public-key hash in the protocol described by Chen et al. A hash is a digest used here for indexing; it is neither encryption nor proof of sender identity [2,5]
+\textbf{Location reporting.} When a separated AirTag advertises $P_i$, a finder estimates its location and generates an ephemeral key pair, i.e. a temporary pair used for the reporting operation. Through elliptic-curve Diffie–Hellman (ECDH), it obtains shared key material that can also be derived by the holder of $d_i$. It encrypts the location data with AES-128-GCM, a symmetric authenticated-encryption scheme, and uploads the resulting report together with a lookup index derived from the advertised key. The owner queries the server for reports indexed by the expected public-key hashes and decrypts them locally. SHA-256 is used as the public-key hash in the protocol described by Chen et al. A hash is a digest used here for indexing; it is neither encryption nor proof of sender identity~\citep{mayberry2023blind,chen2025tracking}.
 
-The relevant distinction is that the reported position is the finder's estimated position at the time of reception, not a coordinate measured by the AirTag. Moreover, AES-GCM protects the confidentiality and integrity of the encrypted report under its corresponding key. This does not, by itself, prove the physical identity of the beacon or that the reported position accurately represents the tag's location. The public key can be observed by other devices, and encrypting data with it does not require possession of the owner's private key [2,5].
+The relevant distinction is that the reported position is the finder's estimated position at the time of reception, not a coordinate measured by the AirTag. Moreover, AES-GCM protects the confidentiality and integrity of the encrypted report under its corresponding key. This does not, by itself, prove the physical identity of the beacon or that the reported position accurately represents the tag's location. The public key can be observed by other devices, and encrypting data with it does not require possession of the owner's private key~\citep{mayberry2023blind,chen2025tracking}.
 
 % FIGURE 2 — Corrected cryptographic sequence diagram
 \begin{figure}[H]
 \centering
 \resizebox{0.70\linewidth}{!}{\input{figures/apple_crypto.tex}}
-\caption{Simplified cryptographic sequence of location reporting and retrieval in Apple's Find My network. The finder and owner independently derive the same shared secret through ECDH. Internal report encoding, detailed key derivation parameters and account-level access controls are omitted. Author-created diagram based on [2,5].}
+\caption{Simplified cryptographic sequence of location reporting and retrieval in Apple's Find My network. The finder and owner independently derive the same shared secret through ECDH. Internal report encoding, detailed key derivation parameters and account-level access controls are omitted. Author-created diagram based on~\citep{mayberry2023blind,chen2025tracking}.}
 \label{fig:airtag-findmy-crypto}
 \end{figure}
 
-\textbf{Advertisement format.} Legacy BLE advertising has a limited data area of 31 bytes. In the studied Find My protocol, the 28-byte representation of a P-224 public key is distributed across the advertising address and the manufacturer-specific data structure, rather than placed entirely in the latter. The address contains part of the public-key representation; the rest and the displaced address-type bits are carried in the payload. Table 1 describes the fields relevant to an observer. The public key is not an authentication signature, and the company identifier is not a certificate of the transmitting device's origin [1,2,5].
+\textbf{Advertisement format.} Legacy BLE advertising has a limited data area of 31 bytes. In the studied Find My protocol, the 28-byte representation of a P-224 public key is distributed across the advertising address and the manufacturer-specific data structure, rather than placed entirely in the latter. The address contains part of the public-key representation; the rest and the displaced address-type bits are carried in the payload. Table~\ref{tab:long-findmy-layout} describes the fields relevant to an observer. The public key is not an authentication signature, and the company identifier is not a certificate of the transmitting device's origin~\citep{catley2021airtag,mayberry2023blind,chen2025tracking}.
 
 \begin{table}[H]
   \centering
@@ -84,11 +84,11 @@ The relevant distinction is that the reported position is the finder's estimated
     Hint / trailing field & Additional field; its complete purpose was not established in Catley's early investigation. \\
     \bottomrule
   \end{tabularx}
-  \caption{Semantic layout of the long Find My advertisement, based on [1,2,5]. Short Apple advertisements of the same message family must not automatically be classified as genuine AirTags.}
+  \caption{Semantic layout of the long Find My advertisement, based on~\citep{catley2021airtag,mayberry2023blind,chen2025tracking}. Short Apple advertisements of the same message family must not automatically be classified as genuine AirTags.}
   \label{tab:long-findmy-layout}
 \end{table}
 
-Tag states and rotating identifiers. Catley identifies nine operating states or activities in the original AirTag software [1]. These include persistent registration and connection conditions as well as transient actions, and should not be interpreted as an exhaustive, mutually exclusive firmware state machine. Table 2 describes the observations.
+Tag states and rotating identifiers. Catley identifies nine operating states or activities in the original AirTag software~\citep{catley2021airtag}. These include persistent registration and connection conditions as well as transient actions, and should not be interpreted as an exhaustive, mutually exclusive firmware state machine. Table~\ref{tab:airtag-states} describes the observations.
 
 \begin{table}[H]
   \centering
@@ -108,7 +108,7 @@ Tag states and rotating identifiers. Catley identifies nine operating states or 
     Precision finding & UWB ranging is used for local owner-directed finding. \\
     \bottomrule
   \end{tabularx}
-  \caption{AirTag states reported by Catley [1]. The internal lost state is not equivalent to manually marking an item as lost in the Find My application.}
+  \caption{AirTag states reported by Catley~\citep{catley2021airtag}. The internal lost state is not equivalent to manually marking an item as lost in the Find My application.}
   \label{tab:airtag-states}
 \end{table}
 
@@ -116,11 +116,11 @@ Tag states and rotating identifiers. Catley identifies nine operating states or 
 \begin{figure}[H]
 \centering
 \resizebox{0.70\linewidth}{!}{\input{figures/apple_state.tex}}
-\caption{Conceptual operating-state transitions based on [1,4]. The diagram is not a verified implementation of the complete state machine and omits some return paths.}
+\caption{Conceptual operating-state transitions based on~\citep{catley2021airtag,roth2022airtag}. The diagram is not a verified implementation of the complete state machine and omits some return paths.}
 \label{fig:airtag-operating-states}
 \end{figure}
 
-Catley's early observations report disconnected advertisements at approximately two-second intervals, a daily change of the advertised public key and address, and changes in a trailing field approximately every 15 minutes. These are three different time scales: message transmission, key rotation and field changes. The measurements are firmware-dependent; Briggs and Geeng also report irregular reception behaviour and variable address lifetimes in their experiments [1,3]. Catley initially observed a three-day separation threshold for an audible alert, but Roth et al. report that an update in June 2021 reduced the warning interval to a random window between eight and 24 hours. This historical change illustrates why warning timings cannot be treated as fixed specifications of the current product [4].
+Catley's early observations report disconnected advertisements at approximately two-second intervals, a daily change of the advertised public key and address, and changes in a trailing field approximately every 15 minutes. These are three different time scales: message transmission, key rotation and field changes. The measurements are firmware-dependent; Briggs and Geeng also report irregular reception behaviour and variable address lifetimes in their experiments~\citep{catley2021airtag,briggs2022bledoubt}. Catley initially observed a three-day separation threshold for an audible alert, but Roth et al. report that an update in June 2021 reduced the warning interval to a random window between eight and 24 hours. This historical change illustrates why warning timings cannot be treated as fixed specifications of the current product~\citep{roth2022airtag}.
 
 \subsection{Samsung}
 
