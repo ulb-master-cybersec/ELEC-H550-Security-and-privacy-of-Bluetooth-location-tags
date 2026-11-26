@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  font=\small,
+  party/.style={draw,rounded corners=2pt,fill=gray!9,
+    minimum width=2.65cm,minimum height=1.0cm,align=center},
+  internet/.style={-{Latex[length=2mm]},thick},
+  broadcast/.style={-{Latex[length=2mm]},thick,dashed},
+  connection/.style={{Latex[length=2mm]}-{Latex[length=2mm]},thick,dotted},
+  msg/.style={font=\footnotesize,align=center,fill=white,inner sep=2pt}
+]
+  \node[party] (owner) at (0,3.6) {Owner device};
+  \node[party] (server) at (6,3.6) {Apple backend};
+  \node[party] (finder) at (12,3.6) {Finder device};
+  \node[party] (tag) at (0,0) {AirTag};
+  \node[party] (observer) at (12,0) {Local observer};
+
+  \draw[internet] (owner.east) to[bend left=20]
+    node[msg,above] {Report query} (server.west);
+  \draw[internet] (server.west) to[bend left=20]
+    node[msg,below] {Encrypted report} (owner.east);
+  \draw[internet] (finder.west) --
+    node[msg,above] {Key hash +\\encrypted report} (server.east);
+  \draw[connection] (owner.south) --
+    node[msg,left] {Registration\\and local control} (tag.north);
+  \draw[broadcast] (tag.east) -- (2,0) -- (2,1.65) --
+    node[msg,above] {Rotating public key $P_i$} (12,1.65) -- (finder.south);
+  \draw[broadcast] (tag.east) --
+    node[msg,below] {Same public broadcast} (observer.west);
+
+  % Legend
+  \draw[internet] (0,-1.15) -- (0.9,-1.15);
+  \node[anchor=west,font=\footnotesize] at (1,-1.15) {Internet (HTTPS)};
+  \draw[broadcast] (4.4,-1.15) -- (5.3,-1.15);
+  \node[anchor=west,font=\footnotesize] at (5.4,-1.15) {BLE broadcast};
+  \draw[connection] (8.7,-1.15) -- (9.6,-1.15);
+  \node[anchor=west,font=\footnotesize] at (9.7,-1.15) {BLE connection};
+\end{tikzpicture}

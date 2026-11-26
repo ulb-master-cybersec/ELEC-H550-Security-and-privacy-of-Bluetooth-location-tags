@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+  font=\small,
+  actor/.style={draw,rounded corners=2pt,fill=gray!9,
+    minimum width=2.8cm,minimum height=0.85cm,align=center},
+  life/.style={gray,densely dashed},
+  msg/.style={-{Latex[length=2mm]},thick},
+  returnmsg/.style={-{Latex[length=2mm]},thick,dashed},
+  labeltext/.style={font=\footnotesize,align=center,fill=white,inner sep=2pt},
+  note/.style={draw=gray!65,fill=gray!6,rounded corners=2pt,
+    align=center,font=\footnotesize,text width=3.9cm,inner sep=5pt}
+]
+  \node[actor] (tag) at (0,0) {AirTag};
+  \node[actor] (finder) at (4.5,0) {Finder};
+  \node[actor] (server) at (9,0) {Apple backend};
+  \node[actor] (owner) at (13.5,0) {Owner device};
+  \foreach \x in {0,4.5,9,13.5} {\draw[life] (\x,-0.43) -- (\x,-12.3);}
+
+  \draw[returnmsg] (0,-1.15) -- node[labeltext,above]
+    {BLE advertisement: $P_i$} (4.5,-1.15);
+  \node[note] at (4.5,-3.0) {Estimate own location\\[2pt]
+    Generate ephemeral pair $(d_f,P_f)$\\[2pt]
+    $Z=\operatorname{ECDH}(d_f,P_i)$\\[2pt]
+    Derive key material;\\encrypt with \mbox{AES-GCM}};
+
+  \draw[msg] (4.5,-5.25) -- node[labeltext,above]
+    {$H_i$, $P_f$, ciphertext,\\authentication tag} (9,-5.25);
+  \node[note] at (9,-6.1) {Store report indexed by\\$H_i=\mathrm{SHA\text{-}256}(P_i)$};
+  \node[note] at (13.5,-6.8) {Derive expected key pair\\$(d_i,P_i)$ and lookup index $H_i$};
+  \draw[msg] (13.5,-8.0) -- node[labeltext,above]
+    {Query reports using $H_i$} (9,-8.0);
+  \draw[returnmsg] (9,-9.0) -- node[labeltext,above]
+    {$P_f$, ciphertext,\\authentication tag} (13.5,-9.0);
+  \node[note] at (13.5,-10.65) {$Z=\operatorname{ECDH}(d_i,P_f)$\\[2pt]
+    Derive key material\\[2pt]
+    Verify integrity and decrypt\\the location report};
+\end{tikzpicture}

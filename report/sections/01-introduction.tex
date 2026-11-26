@@ -1,2 +1,20 @@
 % !TeX root = ../main.tex
 % State the problem, motivation, scope and actual contribution.
+
+Bluetooth Low Energy (BLE) location tags have become widespread tools for
+recovering everyday items without relying on cellular connectivity or built-in
+GPS. Rather than communicating directly with the internet, these devices rely on
+crowdsourced offline-finding networks in which nearby devices relay encrypted
+or signed location reports to a cloud backend. While this architecture enables
+convenient item recovery at scale, it introduces tension between two goals:
+preserving the privacy and unlinkability of the tag and its owner, and
+preventing the abuse of these networks for unauthorised observation or
+unwanted tracking of people.
+
+To ground this analysis in concrete deployments, we focus on two prominent
+ecosystems: Apple Find My with the AirTag and Samsung Offline Finding with
+the Galaxy SmartTag. Drawing on reverse-engineering investigations, protocol
+analyses, hardware security experiments and anti-tracking studies, we compare
+how each system structures identities, cryptographic roles, state transitions
+and safety mechanisms, and we highlight the specific assumptions and
+implementation boundaries under which published findings hold.
