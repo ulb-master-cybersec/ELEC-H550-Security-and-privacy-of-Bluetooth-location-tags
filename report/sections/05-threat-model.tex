@@ -59,28 +59,55 @@ of the studied works considers.
   \small
   \begin{tabularx}{\textwidth}{l X X}
     \toprule
-    \textbf{STRIDE} & \textbf{Samsung SmartTag} & \textbf{Apple AirTag} \\
+    \textbf{STRIDE} &
+    \textbf{Samsung SmartTag} &
+    \textbf{Apple AirTag} \\
     \midrule
+
     Spoofing &
-      A custom device emulates an offline phone or a fake SmartTag uses
-      valid privacy IDs (custom trackers, RQ4) &
+      A custom device emulates an offline phone or a fake
+      SmartTag uses valid privacy IDs
+      (custom trackers, RQ4) &
+      A custom BLE device impersonates a Find My beacon
+      without being authenticated as a genuine AirTag
+      (attacks~2 and~4).
     \\
+
     Tampering &
-      An attacker writes a marker into \texttt{SUPPORTED\_CIPHER}
-      (attack~5)&
-       \\
+      An attacker writes a marker into
+      \texttt{SUPPORTED\_CIPHER}
+      (attack~5) &
+      An attacker with a paired AirTag manipulates the
+      firmware update process to install an older signed
+      firmware version (attack~8).
+    \\
+
     Information disclosure &
-      Identity address leaked by GATT, DFU or pairing and reappearing privacy
-      IDs (attacks~1--4)&
-       \\
+      Identity address leaked by GATT, DFU or pairing
+      and reappearing privacy IDs
+      (attacks~1--4) &
+      Publicly observable advertising keys and BLE addresses
+      allow passive recognition of the tag within an
+      identifier rotation period (attack~1).
+    \\
+
     Denial of service &
-      The DFU reboot resets the aging counter, so the owner can no longer
-      locate the tag (attack~3)&
-       \\
+      The DFU reboot resets the aging counter, so the owner
+      can no longer locate the tag (attack~3) &
+      Radio interference may prevent finders from receiving
+      BLE advertisements and generating location reports
+      (potential threat, attack~9).
+    \\
+
     Elevation of privilege &
-      Without authenticating, any nearby device can put the tag into
-      firmware-update (DFU) mode (attack~3) or pair with it and obtain its IRK,
-      which only trusted devices should receive (attack~4) &  \\
+      Without authenticating, any nearby device can put
+      the tag into firmware-update (DFU) mode (attack~3)
+      or pair with it and obtain its IRK, which only
+      trusted devices should receive (attack~4). &
+      No direct elevation of privilege against an AirTag
+      through BLE was demonstrated in the reviewed studies.
+    \\
+
     \bottomrule
   \end{tabularx}
   \caption{STRIDE threats on the BLE link of the tag.}
