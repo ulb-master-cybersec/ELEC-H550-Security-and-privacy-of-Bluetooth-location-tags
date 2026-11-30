@@ -149,13 +149,15 @@ comprehensive reverse engineering of this protocol. Four parties take part
 talk to the server over HTTPS, which the authors assume to be secure, and to
 each other over BLE~\cite[\S3]{yu2024samsung}.
 
-\begin{figure}[!ht]
+\begin{figure}[H]
   \centering
   \resizebox{\linewidth}{!}{\input{figures/samsung_overview.tex}}
-    \caption{Parties and message flows in Samsung Offline Finding for a lost SmartTag. The advertisement (1) is received by helpers, which report it with their location (2); the owner retrieves the reports (3). The unauthorised observer is our addition: any BLE device in range receives the same broadcast. The unknown-tag detection exchanges are omitted. Author-created figure, simplified from \citet[Fig.~1, \S1, \S3]{yu2024samsung}.}
+  \caption{Parties and message flows in Samsung Offline Finding for a lost SmartTag. The advertisement (1) is received by helpers, which report it with their location (2); the owner retrieves the reports (3). The unauthorised observer is our addition: any BLE device in range receives the same broadcast. The unknown-tag detection exchanges are omitted. Author-created figure, simplified from \citet[Fig.~1, \S1, \S3]{yu2024samsung}.}
   \label{fig:samsung-overview}
 \end{figure}
+
 \paragraph{Registration.}
+
 A tag is registered from the owner's SmartThings app in five stages
 (Figure~\ref{fig:samsung-registration}): key establishment, owner--tag
 authentication, proof of physical possession, ownership check and
@@ -259,7 +261,12 @@ far the user has travelled with it nearby. Because it only uses the privacy
 ID, the module loses track of a tag each time this ID changes, so in
 practice it only detects tags in overmature lost mode, whose privacy ID
 changes once a day~\cite[\S4.4]{yu2024samsung}. Once a tag has been flagged,
-the user can make it ring from the SmartThings app. Ringing is a protected command that the tag only accepts when it is authenticated, 
-and the helper does not have the key $AK_{no}$ needed for this. The server therefore computes the values needed for this
-single connection and sends them to the helper, without ever revealing
-$AK_{no}$ itself~\cite[\S1, \S3.4]{yu2024samsung}.
+the user can make it ring from the SmartThings app. Ringing is a
+protected command that the tag only accepts from a device that has
+authenticated to it, and the helper does not have the key $AK_{no}$ needed
+for this. The helper therefore acts as a go-between. It forwards to the
+server a random number sent by the tag. The server, which holds $AK_{no}$,
+uses it to compute an authentication response and a session key valid only
+for this connection, and sends both back to the helper. The helper can then
+authenticate to the tag and send it the ring command, without the server
+ever revealing $AK_{no}$ itself~\cite[\S1, \S3.4]{yu2024samsung}.

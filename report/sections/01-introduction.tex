@@ -1,20 +1,29 @@
 % !TeX root = ../main.tex
 % State the problem, motivation, scope and actual contribution.
 
-Bluetooth Low Energy (BLE) location tags have become widespread tools for
-recovering everyday items without relying on cellular connectivity or built-in
-GPS. Rather than communicating directly with the internet, these devices rely on
-crowdsourced offline-finding networks in which nearby devices relay encrypted
-or signed location reports to a cloud backend. While this architecture enables
-convenient item recovery at scale, it introduces tension between two goals:
-preserving the privacy and unlinkability of the tag and its owner, and
-preventing the abuse of these networks for unauthorised observation or
-unwanted tracking of people.
 
-To ground this analysis in concrete deployments, we focus on two prominent
-ecosystems: Apple Find My with the AirTag and Samsung Offline Finding with
-the Galaxy SmartTag. Drawing on reverse-engineering investigations, protocol
-analyses, hardware security experiments and anti-tracking studies, we compare
-how each system structures identities, cryptographic roles, state transitions
-and safety mechanisms, and we highlight the specific assumptions and
-implementation boundaries under which published findings hold.
+Bluetooth Low Energy (BLE) location tags, such as the Apple AirTag or the
+Samsung Galaxy SmartTag, help people find lost items. A
+tag has no GPS and no internet connection. Instead, it regularly broadcasts a
+short BLE message. Nearby phones of other users receive this message and send
+their own location to the vendor's server, where the owner can retrieve it.
+This is called \emph{offline finding}~\cite{yu2024samsung,mayberry2023blind}.
+
+This design creates a tension between two goals. On the one hand, any nearby Bluetooth device can receive the tag's messages,
+so the system must prevent strangers from recognising it and thus following
+its owner. On the other hand, a tag is
+small and cheap, so it can be hidden on a person to track them without
+consent, and the system must help this person detect
+it~\cite{yu2024samsung,mayberry2023blind}.
+
+In this report, we compare two systems: Apple Find My with the
+AirTag and Samsung Offline Finding with the Galaxy SmartTag. Our comparison
+is based on published studies. For Samsung, our main source is the reverse
+engineering of the protocol by \citet{yu2024samsung}. For Apple, we use
+several studies of Find My and the AirTag~\cite{mayberry2023blind,roth2022airtag,chen2025tracking}. We answer
+four research questions (Section~\ref{sec:research-questions}). They ask what
+a stranger can learn from a tag, when a tag can be recognised over time,
+which protections exist, and how these protections fail.
+
+
+
