@@ -1,6 +1,13 @@
 % !TeX root = ../main.tex
 % Summarise supported conclusions and justified next steps.
 
+Our AirTag measurements complement the published comparison. We repeatedly
+recognised the same advertised identity within each stable period. In one
+uninterrupted recording, we observed a transition consistent with an
+identifier rotation on our group tag. We could associate the observations
+using the controlled setup and radio context, while the shared format and
+status fields supplied no device-specific link.
+
 Both Apple and Samsung rely on BLE advertisements and participating phones to locate an offline tag. Their principal differences concern the representation and authentication of the advertised identity and the cryptographic role of the backend. Apple uses a rotating public key, allowing finders to encrypt reports without having an owner-specific secret. Samsung's implementation, as reconstructed in the group's report, derives rotating privacy IDs and authentication values from key material shared among the relevant parties at registration. The tag and server establish a secret using ECDH over Curve25519, with the owner device acting as an intermediary. Samsung can associate reports with registered tags because it possesses or can derive the relevant identity information.
 
 Samsung's advertisement contains an authentication value computed from a symmetric secret and truncated to four bytes in the studied format. Although the source calls this field a signature, it is not an asymmetric digital signature; it is more accurately described as a truncated symmetric authentication value. Its presence alone does not establish that every replay is rejected or that every GATT characteristic requires authentication. The group's Samsung report documents historical unauthenticated characteristic access, unintended pairing, and a DFU-related identity disclosure. These are specific implementation failures, not evidence that all BLE access is unprotected.
@@ -21,7 +28,7 @@ The Samsung state machine also differs from Apple's. On the tested SmartTag, sep
     Historical identifier rotation & Approximately daily for the separated AirTag in early observations & Approximately 15 minutes in lost mode; daily privacy ID in overmature lost mode \\
     Unwanted-tracking detection & Phone observation-based alerts and tag acoustic warning; custom-beacon weaknesses documented & Privacy-ID-based detector and server-authorised sound commands; state and custom-tracker limitations documented \\
     Embedded attacks & Physical nRF fault injection and firmware modification; update downgrade demonstrated & Historical DFU and GATT vulnerabilities; physical security findings require model-specific verification \\
-    Evidence basis & Catley, Roth, Mayberry, Briggs, Chen and Alamleh [1--6] & Group documents reporting Yu et al.'s results [7,8], supported by cross-vendor discussion [6] \\
+    Evidence basis & Catley, Roth, Mayberry, Briggs, Chen and Alamleh~\citep{catley2021airtag,mayberry2023blind,briggs2022bledoubt,roth2022airtag,chen2025tracking,alamleh2026securing} & Yu et al.~\citep{yu2024samsung}, with cross-vendor context from Alamleh et al.~\citep{alamleh2026securing} \\
     \bottomrule
   \end{tabularx}
   \caption{Comparative security properties. All findings are scoped to the studied implementations and do not assert contemporary exploitability.}

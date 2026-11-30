@@ -2,6 +2,20 @@
 % State the problem, motivation, scope and actual contribution.
 
 
+To ground this analysis in concrete deployments, we focus on two prominent
+ecosystems: Apple Find My with the AirTag and Samsung Offline Finding with
+the Galaxy SmartTag. Drawing on reverse-engineering investigations, protocol
+analyses, hardware security experiments and anti-tracking studies, we compare
+how each system structures identities, cryptographic roles, state transitions
+and safety mechanisms, and we highlight the specific assumptions and
+implementation boundaries under which published findings hold.
+
+We complement this comparison with three passive BLE experiments on an AirTag
+owned by our group. We examine what a nearby receiver can record, which fields
+persist over time, and what evidence can associate observations before and
+after an identifier change. Our own measurements focus on the AirTag; the
+SmartTag comparison draws on published work.
+
 Bluetooth Low Energy (BLE) location tags, such as the Apple AirTag or the
 Samsung Galaxy SmartTag, help people find lost items. A
 tag has no GPS and no internet connection. Instead, it regularly broadcasts a
@@ -24,6 +38,4 @@ several studies of Find My and the AirTag~\cite{mayberry2023blind,roth2022airtag
 four research questions (Section~\ref{sec:research-questions}). They ask what
 a stranger can learn from a tag, when a tag can be recognised over time,
 which protections exist, and how these protections fail.
-
-
 
