@@ -41,7 +41,7 @@ To address unwanted tracking, Item Safety Alerts (ISAs) seek evidence that an un
 
 \paragraph{Proposed mitigation: \textbf{Blind My}.} Mayberry et al. propose constraining the number of valid beacon identities through partially blind signatures. A blind signature allows a signer to authorise a message without learning its undisclosed content. A partially blind signature additionally binds agreed public information, such as a validity period, to the signed message. In Blind My, this allows a service to enforce restrictions on valid identities without directly learning the beacon keys it authorises. The proposal addresses the mismatch between identity rotation and detection; it was implemented and evaluated by the researchers, but is not evidence that Apple deployed it. Nor does it eliminate every possible failure of a phone-based classifier or physical safety mechanism~\citep{mayberry2023blind}.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \small
   \begin{tabularx}{\textwidth}{l X X}
@@ -112,8 +112,8 @@ Enabling indication on its Buttonless DFU characteristic and writing
 \texttt{0x01} to it reboots the tag into DFU mode, where it advertises on its
 identity address plus one: the attacker only has to subtract one to obtain
 the tag's permanent address. If no firmware is received within about two
-minutes, the tag returns to lost mode, but with its aging counter reset
-to~0, so the server rejects its locations as too old and the owner can no
+minutes, the tag returns to lost mode but with its aging counter reset
+to~0 so the server rejects its locations as too old and the owner can no
 longer locate it through the OF network~\cite[\S4.1]{yu2024samsung}.
 
 \textit{Attack~4: unintended pairing (active, then passive).} Samsung does
@@ -169,8 +169,7 @@ Most of these protections were introduced in
 Section~\ref{sec:bg-samsung}; we group them here by the threat they address.
 Against unauthorised observers, Samsung relies on four mechanisms: privacy
 IDs that rotate every 15~minutes (only once a day in overmature lost mode); a privacy key $\mathit{PIDK}$, known only
-to the tag, its owner and Samsung, without which the privacy IDs alone
-cannot be linked to each other; random private addresses instead of the fixed identity
+to the tag, its owner and Samsung, without which two different privacy IDs of the same tag cannot be linked to each other; random private addresses instead of the fixed identity
 address; and authentication for the tag's protected
 commands, such as ringing it, which it only accepts from its owner or from
 a helper authorised by the server; other GATT characteristics, however,
@@ -178,7 +177,7 @@ remain open to any device that connects (attacks~2--5)~\cite[\S3.1, \S3.3, \S3.4
 taking control of a tag, registration requires proof of physical possession
 and an ownership check~\cite[\S3.1]{yu2024samsung}. Against unwanted tracking, helpers run an unknown tag detection based on
 time and distance thresholds, and a suspicious tag can be made to ring
-through the server~\cite[\S3.4, \S4.4]{yu2024samsung}. 
+through the server~\cite[\S3.4, \S4.4]{yu2024samsung}.
 
 \paragraph{RQ4: limitations of these protections.}
 The privacy protections against unauthorised observers are bypassed as

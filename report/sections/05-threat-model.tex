@@ -1,14 +1,113 @@
-% !TeX root = ../main.tex
-Our experimental observer is within BLE reception range. It can record
-advertising addresses, payloads, reception times and signal strength. It has
-no owner credentials, pairing history, derivation keys or access to
-crowdsourced location reports. We keep the receiver passive throughout the
-experiments.
+We first describe the system and its trust boundaries, then the assets to protect, the adversaries and
+their capabilities, and finally the threats, which we organise with STRIDE.
 
-We distinguish detecting a known message format, recognising a recurring
-advertised identity and associating different advertised identities with one
-physical tag. In our measurements, we know the placement and ownership of the
-tag. A receiver deployed without that context may draw different conclusions
-from the same advertisements. In the literature review, we also consider
-malicious owners and adversaries with active or physical access, using the
-capabilities assumed in each source.
+
+\paragraph{System and trust boundaries.}
+Figures~\ref{fig:airtag-findmy-architecture} and~\ref{fig:samsung-overview}
+show the system for each vendor. In both cases, four parties take part: the
+owner's phone, the tag, the helper devices and the vendor's server. A
+\emph{trust boundary} is a place where data leaves a part of the system that
+we control. We see three of them. First, the tag talks over BLE, which
+anyone nearby can listen to; this is where most of the attacks we study
+happen. Second, the phones talk to the server over the internet, which we
+assume is protected by HTTPS~\cite[\S3]{yu2024samsung}. Third, the server
+itself belongs to the vendor, who may or may not be trusted.
+
+\paragraph{Assets.}
+We consider five assets:
+\begin{itemize}
+  \item the \emph{privacy of the owner}: someone other than the owner
+    should not be able to recognise the tag over time and thus follow its
+    owner;
+  \item the \emph{confidentiality and integrity of location reports}: only
+    the owner should learn where the tag is and the reported location should
+    be correct;
+  \item the \emph{availability} of the service: the owner should be able to
+    locate a lost tag;
+  \item the \emph{safety of a person tracked without consent}: a tag hidden
+    on someone should be detected;
+  \item the \emph{ownership} of the tag: nobody else should be able to
+    register or control it.
+\end{itemize}
+
+\paragraph{Adversaries.}
+We use the types of adversaries defined by
+\citet[\S4, Table~2]{yu2024samsung} and apply them to both systems, except their network attacker since HTTPS is assumed secure:
+\begin{itemize}
+  \item a \emph{passive nearby attacker} has a Bluetooth device within range
+    of the tag and only listens to its advertisements;
+  \item an \emph{active nearby attacker} is in the same position, but also
+    connects to the tag to read or write its GATT characteristics;
+  \item the \emph{vendor} has access to its own servers and keys;
+  \item a \emph{malicious owner} owns a tag and hides it on a victim; this is
+    the stalker.
+\end{itemize}
+
+We assume that no attacker can break the cryptography and that, apart from the vendor, no attacker knows the secret keys of a tag it does not own.
+
+\paragraph{Threats.}
+We apply the STRIDE categories to the BLE link.
+Table~\ref{tab:stride} classifies the attacks of Section~\ref{sec:res-samsung}
+by STRIDE category. They cover every category except repudiation, which none
+of the studied works considers.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{STRIDE} &
+    \textbf{Samsung SmartTag} &
+    \textbf{Apple AirTag} \\
+    \midrule
+
+    Spoofing &
+      A custom device emulates an offline phone or a fake
+      SmartTag uses valid privacy IDs
+      (custom trackers, RQ4) &
+      A custom BLE device impersonates a Find My beacon
+      without being authenticated as a genuine AirTag
+      (attacks~2 and~4).
+    \\
+
+    Tampering &
+      An attacker writes a marker into
+      \texttt{SUPPORTED\_CIPHER}
+      (attack~5) &
+      An attacker with a paired AirTag manipulates the
+      firmware update process to install an older signed
+      firmware version (attack~8).
+    \\
+
+    Information disclosure &
+      Identity address leaked by GATT, DFU or pairing
+      and reappearing privacy IDs
+      (attacks~1--4) &
+      Publicly observable advertising keys and BLE addresses
+      allow passive recognition of the tag within an
+      identifier rotation period (attack~1).
+    \\
+
+    Denial of service &
+      The DFU reboot resets the aging counter, so the owner
+      can no longer locate the tag (attack~3) &
+      Radio interference may prevent finders from receiving
+      BLE advertisements and generating location reports
+      (potential threat, attack~9).
+    \\
+
+    Elevation of privilege &
+      Without authenticating, any nearby device can put
+      the tag into firmware-update (DFU) mode (attack~3)
+      or pair with it and obtain its IRK, which only
+      trusted devices should receive (attack~4). &
+      No direct elevation of privilege against an AirTag
+      through BLE was demonstrated in the reviewed studies.
+    \\
+
+    \bottomrule
+  \end{tabularx}
+  \caption{STRIDE threats on the BLE link of the tag.}
+  \label{tab:stride}
+\end{table}
+
