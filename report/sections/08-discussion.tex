@@ -24,3 +24,28 @@ privacy goals. Rotation limits recognition of an advertised identity,
 while a safety detector needs evidence that the same object remains near
 someone over time. Our receiver measured advertisements. Evaluating
 these safety alerts would require a separate experiment.
+
+\paragraph{Comparison of the two systems.}
+Table~\ref{tab:comparative-security} summarises how the two systems differ,
+based on the results of Section~\ref{sec:results}.
+ 
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l X X}
+    \toprule
+    \textbf{Security dimension} & \textbf{Apple AirTag (studied implementation)} & \textbf{Samsung SmartTag (studied implementation)} \\
+    \midrule
+    Advertised identity & Rotating P-224 public key, partly encoded in the BLE address & Privacy ID taken from a pool of 1000~IDs, and a separate random BLE address \\
+    Beacon-origin authentication & Finder-side authenticity gap documented for custom beacons & Truncated symmetric checksum; a fake SmartTag built with the shared secret of one's own tag is still accepted \\
+    Report confidentiality and trust & Owner-side decryption of encrypted reports in the intended model & The server can compute the privacy IDs of every tag, so Samsung can link all the reports of a tag \\
+    Local linkability & Same advertised identity recognisable within its use period & Privacy IDs reappear from the small pool; GATT, firmware-update mode and pairing reveal a permanent identifier \\
+    Identifier rotation & Approximately daily for the separated AirTag in early observations & Every 15~minutes in lost mode; privacy ID once a day in overmature lost mode \\
+    Unwanted-tracking detection & Phone observation-based alerts and tag acoustic warning; custom-beacon weaknesses documented & Privacy-ID-based detector, effective only for overmature tags and blind to custom trackers; ringing through the server \\
+    Embedded attacks & Physical nRF fault injection and firmware modification; update downgrade demonstrated & Firmware-update (DFU) reboot reveals the identity address and resets the aging counter; no physical attack studied \\
+    Evidence basis & \citet{catley2021airtag,mayberry2023blind,briggs2022bledoubt,roth2022airtag,chen2025tracking,alamleh2026securing} & \citet{yu2024samsung} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparative security properties. All findings are scoped to the studied implementations and do not assert current exploitability.}
+  \label{tab:comparative-security}
+\end{table}
