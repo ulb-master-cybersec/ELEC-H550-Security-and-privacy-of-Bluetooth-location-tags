@@ -65,9 +65,10 @@ of the studied works considers.
       A custom device emulates an offline phone or a fake
       SmartTag uses valid privacy IDs
       (custom trackers, RQ4) &
-      A custom BLE device impersonates a Find My beacon
-      without being authenticated as a genuine AirTag
-      (attacks~2 and~4).
+      A custom BLE device participates in Find My without
+      being authenticated as an authorised tracker, or
+      impersonates the advertisements of a legitimate
+      AirTag (attacks~1 and~5).
     \\
 
     Tampering &
@@ -76,7 +77,7 @@ of the studied works considers.
       (attack~5) &
       An attacker with a paired AirTag manipulates the
       firmware update process to install an older signed
-      firmware version (attack~8).
+      firmware version (attack~4).
     \\
 
     Information disclosure &
@@ -85,7 +86,7 @@ of the studied works considers.
       (attacks~1--4) &
       Publicly observable advertising keys and BLE addresses
       allow passive recognition of the tag within an
-      identifier rotation period (attack~1).
+      identifier rotation period (RQ2).
     \\
 
     Denial of service &
@@ -93,7 +94,7 @@ of the studied works considers.
       can no longer locate the tag (attack~3) &
       Radio interference may prevent finders from receiving
       BLE advertisements and generating location reports
-      (potential threat, attack~9).
+      (potential threat).
     \\
 
     Elevation of privilege &

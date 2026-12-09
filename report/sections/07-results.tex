@@ -17,49 +17,86 @@ A malicious owner faces a different problem. The owner can legitimately obtain F
 
 To address unwanted tracking, Item Safety Alerts (ISAs) seek evidence that an unfamiliar device is persistently present as a user moves. The AirTag can also emit an audible warning in relevant separation and movement conditions. The two mechanisms are complementary: a phone-based notification depends on observations and software classification, whereas an acoustic alert depends on the tag's own operation. The separation clock concerns time away from the owner; the detection clock concerns observations made by the potentially followed person. These quantities need not coincide. The supplied studies describe historical alert implementations rather than the complete current detection algorithm~\citep{mayberry2023blind,briggs2022bledoubt,roth2022airtag}.
 
-\paragraph{\textbf{RQ4 — Limitations and demonstrated attacks.}} The following results identify which trust assumption fails and which property is affected. Attack descriptions are given at the level of the published security findings, not as operational procedures against other people's devices.
+\paragraph{\textbf{RQ4 — Limitations and demonstrated attacks.}} The following attacks illustrate how different adversary capabilities can undermine the security and privacy properties of the AirTag and the Find My network. We distinguish protocol-level weaknesses from vulnerabilities affecting the embedded hardware and firmware.
 
-\paragraph{\textbf{Attack 1: passive recognition during an identifier epoch.}} Rotating identifiers are observable for the duration of their use. An adversary within reception range can recognise repeated advertisements sharing that identity. This limits the privacy provided by rotation within an epoch, even though the private key remains secret. This is an inherent consequence of the documented advertisement format; it does not imply arbitrary long-distance tracking or continuous linkability across rotations~\citep{catley2021airtag,mayberry2023blind,roth2022airtag}.
+\paragraph{\textbf{Attack 1: unauthorised beacon participation and custom trackers.}} In the studied Find My implementations, finder devices accept advertisements containing public-key material without establishing that the broadcasting device is an authorised tracker. Mayberry et al. demonstrate that custom devices can participate in the location network using their own cryptographic identities. Chen et al. extend this weakness through nRootTag, showing that ordinary Bluetooth-equipped computers can also participate in Find My without necessarily requiring administrative privileges. These results expose insufficient control over which devices can benefit from the location-reporting infrastructure. However, they do not imply that an attacker can decrypt reports belonging to an unrelated AirTag or locate an arbitrary Bluetooth device solely from its address~\citep{mayberry2023blind,chen2025tracking}.
 
-\paragraph{\textbf{Attack 2: unauthenticated beacon origin and custom trackers.}} In the studied Find My implementations, finders accept advertisements containing public-key material without establishing that the transmitting hardware is a genuine or certified tracker. Chen et al. and Mayberry et al. identify this as a protocol-level authentication gap. A custom device can therefore obtain location reports under its own cryptographic identity. This does not imply it can decrypt reports belonging to an unrelated AirTag. The relevant failure is a lack of reliable beacon-origin authentication, not a break of the elliptic curve or AES~\citep{mayberry2023blind,chen2025tracking}.
+\paragraph{\textbf{Attack 2: unwanted-tracking alert bypass.}} The effectiveness of Item Safety Alerts (ISAs) depends on the ability to associate repeated observations with the same unknown tracker. Mayberry et al. identify a mismatch between the conditions under which Find My accepts beacon identities and those under which its unwanted-tracking mechanism recognises persistent devices. Their findings demonstrate that custom trackers can remain functional within the location network without being consistently detected by the historical safety mechanisms. Furthermore, physical or firmware modifications may compromise the AirTag's audible warning without necessarily disabling its location functionality. These findings illustrate the limitations of relying on either software-based detection or an independently functioning acoustic warning. They concern the implementations examined in the cited studies and do not establish that the same bypasses remain effective against current versions~\citep{mayberry2023blind,roth2022airtag,catley2021airtag}.
 
-\paragraph{\textbf{Attack 3: unwanted-tracking alert bypass. Mayberry et al.}} describe earlier experimental results in which custom devices participated in Find My but were not consistently identified by ISAs. The affected detector relied on observations of a persistent identity, while the service did not adequately constrain the identities accepted from a transmitter. The authors also reproduced historical bypasses involving classification-related advertisement information. This exposes a separation between the acceptance criteria of the location-reporting service and the evidence required by the unwanted-tracking detector. The findings concern the tested implementations, not a guaranteed bypass of current iOS or Android safety features~\citep{mayberry2023blind}.
+\paragraph{\textbf{Attack 3: hardware protection bypass and firmware modification.}} The original AirTag relies on the nRF52832's Access Port Protection (APPROTECT) to restrict unauthorised access through its debugging interface. Roth et al. demonstrate that voltage fault injection can bypass this protection and enable the readout of internal flash memory. Their subsequent experiments demonstrate that firmware and configuration data can be modified, affecting device identity, NFC behaviour and privacy-related functionality. The attack compromises the confidentiality of protected device data and the integrity of the embedded execution environment. However, it requires physical access and appropriate equipment, and does not establish that all cryptographic secrets or owner accounts can be compromised. The U1 chip additionally implements separate firmware signature verification~\citep{roth2022airtag}.
 
-\paragraph{\textbf{Attack 4: nRootTag and abuse of Find My by compromised devices.}} Chen et al. extend custom beacon participation to ordinary Bluetooth-equipped computers. Their work shows that some operating systems permit relevant advertising operations without granting applications administrative privileges. A constraint arises because the Find My public-key representation is coupled to the BLE advertising address, while changing that address may require additional privileges. The authors demonstrate that this constraint does not provide a reliable security boundary. Their evaluation reports a success rate exceeding 90\% for a particular accelerated key-search experiment, rather than a universal probability of successful tracking. The threat model presupposes executable code on the target, suitable Bluetooth hardware and access to the reporting infrastructure. Thus nRootTag does not allow a party to locate arbitrary Bluetooth devices solely from their addresses. It is an abuse of the reporting network that extends the privacy threat beyond genuine AirTags~\citep{chen2025tracking}.
+\paragraph{\textbf{Attack 4: firmware downgrade.}} Roth et al. demonstrate that the AirTag's wireless firmware update process can accept older signed firmware images under specific conditions. Although digital signatures verify that firmware originates from an authorised signing process, they do not necessarily guarantee that the installed version is sufficiently recent. Consequently, downgrading firmware may undermine security improvements introduced by subsequent updates. The demonstrated attack requires an AirTag paired with the attacker and access to the relevant update process. For the U1 chip, the older firmware must also remain signed by Apple. This result identifies a limitation in firmware freshness rather than an arbitrary remote firmware modification vulnerability~\citep{roth2022airtag}.
 
-\paragraph{\textbf{Attack 5: physical fault injection and firmware readout.}} The original AirTag's nRF52832 uses APPROTECT to prevent unauthorised debug access. Roth et al. demonstrate voltage fault injection, a physical technique that disrupts the normal execution of a chip by briefly disturbing its supply. Under their experimental conditions, the protection can be bypassed and the contents of the nRF memory read through the debug interface. This compromises the assumed boundary between the externally accessible hardware and the internal firmware/configuration. The attack requires physical possession and suitable equipment; it is not a remotely exploitable BLE vulnerability~\citep{roth2022airtag}.
+\paragraph{\textbf{Attack 5: beacon spoofing and false location reporting.}} Alamleh et al. experimentally investigate whether impersonating the BLE advertisements of a legitimate tracker can mislead its owner. In their AirTag experiment, a false geographical location temporarily appeared in the Find My application before the interface returned to the actual position. This demonstrates that the cryptographic protection of location reports does not necessarily establish a reliable association between the advertised identity and the physical location of the original tracker. The authors also investigated the manipulation of helper-device coordinates, although their GPS spoofing experiment using an iPhone in Developer Mode did not successfully deliver falsified locations to Apple's infrastructure. These results distinguish demonstrated beacon-origin and location-integrity weaknesses from other potential attacks whose effectiveness remains dependent on additional security controls. The experiment was conducted on an AirTag model A2187 running firmware version 2.0.73.~\citep{alamleh2026securing}.
 
-\paragraph{\textbf{Attack 6: firmware modification and identity cloning.}} Following the hardware compromise, Roth et al. demonstrate modifications to firmware and configuration, including cloning experiments and changes to the NFC behaviour. The results show that the compromised nRF execution environment can no longer be relied upon to enforce every property of stock firmware. Firmware extraction, firmware modification and extraction of a specific secret are separate outcomes. The work does not establish that every key inside the AirTag, or arbitrary owner accounts, can be compromised. In particular, the authors describe separate U1 signature verification~\citep{roth2022airtag}.
+\paragraph{Evaluation of detection limitations:} Briggs and Geeng propose a topological classifier that identifies suspicious BLE devices by analysing the continuity, duration and spatial extent of their observed trajectories.
 
-\paragraph{\textbf{Attack 7: audible warning failure.}} An audible warning is only effective if the acoustic subsystem remains functional. The literature documents that physical modifications can eliminate sound without necessarily disabling the tracking functionality. This affects the safety of a potentially followed person, but does not itself defeat report encryption or the phone-based detection mechanism. It illustrates why an independently functioning alert channel and hardware integrity matter~\citep{catley2021airtag,roth2022airtag}.
+ On their mixed-device validation dataset, the classifier achieved a precision of 0.94, a recall of 0.92 and an F1 score of 0.93. However, in four additional experiments involving AirTags, precision ranged from 0.015 to 1.0, while recall remained at 1.0.
 
-\paragraph{\textbf{Attack 8: firmware downgrades.}} Roth et al. analyse the wireless update process and demonstrate the acceptance of older signed nRF and U1 firmware under their experimental conditions. A downgrade is a return to an earlier software version; if the earlier version contains a previously corrected vulnerability, accepting it can undermine the security benefits of the update system. Valid signatures establish that images originate from the authorised signing process, but do not by themselves establish freshness. The study's downgrade scenario must not be interpreted as arbitrary remote control of any AirTag by an unauthenticated scanner~\citep{roth2022airtag}.
+ The authors attribute the low precision to the difficulty of distinguishing AirTags from other Apple devices sharing similar advertisement formats. These results illustrate the limitations of relying solely on BLE observations for unwanted-tracking detection. However, the limited dataset prevents generalisation to all environments or device configurations~\citep{briggs2022bledoubt}.
 
-\paragraph{\textbf{Attack 9: location integrity and availability.}} Alamleh et al. discuss spoofing, relay-like false location observations, helper-side location forgery and radio interference in the two tracking ecosystems. These scenarios threaten the accuracy or availability of reports rather than necessarily revealing their encrypted contents. A receiver may associate an observation with an incorrect physical source; a report may contain an incorrect helper position; or interference may prevent reception. These are distinct failure modes, and their feasibility depends on the relevant radio, helper and server checks. The supplied literature does not justify claiming that every such scenario is exploitable against all current Find My configurations~\citep{alamleh2026securing}.
+\paragraph{Proposed mitigation: \textbf{Blind My}.} Mayberry et al. propose Blind My, a cryptographic extension of the Find My protocol designed to prevent the unrestricted generation of valid beacon identities.
+ 
+The protocol uses partially blind signatures to authorise one public key per registered tag and time period, without allowing the server to directly associate the authorised key with a particular tag registration. The validity of these keys is enforced when location reports are retrieved.
 
-\paragraph{Evaluation of detection limitations:} BLE-Doubt. Briggs and Geeng propose a trajectory classifier that considers the continuity of nearby BLE observations, their duration and spatial displacement. On their small mixed-device validation dataset, the topological classifier achieved precision 0.94, recall 0.92 and F1 score 0.93. Precision is the fraction of flagged devices that are actual positives; recall is the fraction of actual positives that are flagged. The F1 score is their harmonic mean. These aggregate values must not be reported as AirTag-only performance. In four additional AirTag-specific sessions, recall was 1.0 in each session, while precision ranged from 0.015 to 1.0 depending on the presence of other Apple devices. The authors identify irregular advertisements and similar Apple-device formats as practical challenges. Their small sample and experimental setting limit generalisation~\citep{briggs2022bledoubt}.
+By restricting the number of authorised identities, Blind My addresses the mismatch between identifier rotation and unwanted-tracking detection identified in attacks~1 and~2, while preserving the intended privacy properties of the offline finding protocol.
 
-\paragraph{Proposed mitigation: \textbf{Blind My}.} Mayberry et al. propose constraining the number of valid beacon identities through partially blind signatures. A blind signature allows a signer to authorise a message without learning its undisclosed content. A partially blind signature additionally binds agreed public information, such as a validity period, to the signed message. In Blind My, this allows a service to enforce restrictions on valid identities without directly learning the beacon keys it authorises. The proposal addresses the mismatch between identity rotation and detection; it was implemented and evaluated by the researchers, but is not evidence that Apple deployed it. Nor does it eliminate every possible failure of a phone-based classifier or physical safety mechanism~\citep{mayberry2023blind}.
+The authors implemented and evaluated a proof of concept. However, Blind My remains a research proposal rather than a documented security mechanism deployed by Apple. It also does not address every limitation of unwanted-tracking classifiers or physical tampering with the tracker~\citep{mayberry2023blind}.
 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{l X X}
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{0.95}
+
+  \begin{tabularx}{\linewidth}{
+    c
+    p{0.25\linewidth}
+    X
+    X
+  }
     \toprule
-    \textbf{Finding} & \textbf{Required capability} & \textbf{Principal property affected} \\
+    \textbf{Attack} &
+    \textbf{Finding} &
+    \textbf{Required capability} &
+    \textbf{Principal property affected} \\
     \midrule
-    Passive recognition & Local BLE reception & Linkability within an epoch \\
-    Custom beacon origin & Active BLE transmission & Beacon authenticity \\
-    ISA limitations & Control of a tracker or custom transmitter & Unwanted-tracking detection \\
-    nRootTag & Code execution on another BLE device & Privacy and abuse resistance \\
-    Fault injection & Physical device access & Debug/readout protection \\
-    Firmware modification & Compromised embedded trust boundary & Code and configuration integrity \\
-    Audible warning failure & Physical access & Safety alert availability \\
-    Downgrade & Access to the studied update process & Firmware freshness \\
-    Location forgery/interference & Scenario-dependent radio or helper access & Location integrity or availability \\
+
+    1 &
+    Unauthorised beacon participation &
+    BLE transmission and access to Find My report retrieval &
+    Beacon authorisation and abuse resistance \\
+
+    2 &
+    Unwanted-tracking alert bypass &
+    Control of a tracker or custom transmitter &
+    Unwanted-tracking detection \\
+
+    3 &
+    Hardware protection bypass and firmware modification &
+    Physical device access and specialised equipment &
+    Confidentiality of protected memory and firmware integrity \\
+
+    4 &
+    Firmware downgrade &
+    Paired AirTag and control over the studied update process &
+    Firmware freshness \\
+
+    5 &
+    Beacon spoofing and false location reporting &
+    Access to legitimate beacon observations and active BLE transmission &
+    Beacon authenticity and location integrity \\
+
     \bottomrule
   \end{tabularx}
-  \caption{Summary of attack classes discussed in~\citep{catley2021airtag,mayberry2023blind,briggs2022bledoubt,roth2022airtag,chen2025tracking,alamleh2026securing}. The table does not assign current exploitability or imply that all attacks require the same access.}
+
+  \caption{Summary of the five attack classes identified
+  in the reviewed literature
+  \citep{mayberry2023blind,roth2022airtag,
+  chen2025tracking,alamleh2026securing}.
+  The findings apply to the studied implementations
+  and do not establish current exploitability.}
+
   \label{tab:attack-classes}
 \end{table}
 
