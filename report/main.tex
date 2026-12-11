@@ -6,6 +6,7 @@
 
 \begin{document}
 \maketitle
+\thispagestyle{plain}
 
 \begin{abstract}
   \input{sections/00-abstract}
@@ -15,19 +16,20 @@
 \label{sec:introduction}
 \input{sections/01-introduction}
 
+
+\subsection{Research questions}
+\label{sec:research-questions}
+\input{sections/04-research-questions}
+
 \section{Background}
 \label{sec:background}
 \input{sections/02-background}
 
-\section{Related Work}
+\section{Related work}
 \label{sec:related-work}
 \input{sections/03-related-work}
 
-\section{Research Questions}
-\label{sec:research-questions}
-\input{sections/04-research-questions}
-
-\section{Threat Modeling}
+\section{Threat model}
 \label{sec:threat-model}
 \input{sections/05-threat-model}
 
@@ -47,11 +49,12 @@
 \label{sec:conclusion}
 \input{sections/09-conclusion}
 
-\clearpage
-\section*{Author Contributions}
+\section*{Author contributions}
 \input{sections/10-contributions}
 
 \bibliographystyle{unsrtnat}
 \bibliography{references}
 
+\appendix
+\input{sections/appendix-e2}
 \end{document}

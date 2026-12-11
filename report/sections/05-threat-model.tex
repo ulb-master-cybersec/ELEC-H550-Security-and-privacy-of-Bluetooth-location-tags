@@ -45,70 +45,28 @@ We use the types of adversaries defined by
 
 We assume that no attacker can break the cryptography and that, apart from the vendor, no attacker knows the secret keys of a tag it does not own.
 
+Our E0--E2 sessions exercise only the passive nearby observer. In the
+literature review we also consider an active transmitter, an adversary
+with a paired tag and a person with physical access and specialist
+equipment. We state these assumptions separately because receiving a
+broadcast alone gives the observer none of these additional capabilities.
+
 \paragraph{Threats.}
-We apply the STRIDE categories to the BLE link.
-Table~\ref{tab:stride} classifies the attacks of Section~\ref{sec:results}
-by STRIDE category. They cover every category except repudiation, which none
-of the studied works considers.
+We use STRIDE to organise the findings. The radio interface, the firmware
+and the reporting service have different trust boundaries. Table~\ref{tab:stride}
+identifies the affected property and access assumed by each example.
 
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{l X X}
-    \toprule
-    \textbf{STRIDE} &
-    \textbf{Samsung SmartTag} &
-    \textbf{Apple AirTag} \\
-    \midrule
-
-    Spoofing &
-      A custom device emulates an offline phone or a fake
-      SmartTag uses valid privacy IDs
-      (custom trackers, RQ4) &
-      A custom BLE device participates in Find My without
-      being authenticated as an authorised tracker, or
-      impersonates the advertisements of a legitimate
-      AirTag (attacks~1 and~5).
-    \\
-
-    Tampering &
-      An attacker writes a marker into
-      \texttt{SUPPORTED\_CIPHER}
-      (attack~5) &
-      An attacker with a paired AirTag manipulates the
-      firmware update process to install an older signed
-      firmware version (attack~4).
-    \\
-
-    Information disclosure &
-      Identity address leaked by GATT, DFU or pairing
-      and reappearing privacy IDs
-      (attacks~1--4) &
-      Publicly observable advertising keys and BLE addresses
-      allow passive recognition of the tag within an
-      identifier rotation period (RQ2).
-    \\
-
-    Denial of service &
-      The DFU reboot resets the aging counter, so the owner
-      can no longer locate the tag (attack~3) &
-      Radio interference may prevent finders from receiving
-      BLE advertisements and generating location reports
-      (potential threat).
-    \\
-
-    Elevation of privilege &
-      Without authenticating, any nearby device can put
-      the tag into firmware-update (DFU) mode (attack~3)
-      or pair with it and obtain its IRK, which only
-      trusted devices should receive (attack~4). &
-      No direct elevation of privilege against an AirTag
-      through BLE was demonstrated in the reviewed studies.
-    \\
-
-    \bottomrule
-  \end{tabularx}
-  \caption{STRIDE threats on the BLE link of the tag.}
-  \label{tab:stride}
+\begin{table}[htbp]\centering\small
+\caption{Examples from our threat model. The Apple interference example is a modelled threat. The studies do not evaluate repudiation. Sources: \citet{yu2024samsung,mayberry2023blind,roth2022airtag,alamleh2026securing}.}
+\label{tab:stride}
+\begin{tabularx}{\linewidth}{l X X}
+\toprule Category & Apple Find My / AirTag & Samsung Offline Finding / SmartTag \\
+\midrule
+Spoofing & An active transmitter can undermine the association between a report and a physical beacon. & Custom devices participated in the studied finding network. \\
+Tampering & A paired tag accepted an older signed firmware version under the conditions studied. & A connected device could alter persistent configuration until restart. \\
+Information disclosure & A nearby listener can associate broadcasts within a stable identity period. & Repeated privacy IDs and exposed identity information permit recognition under different access assumptions. \\
+Denial of service & Radio interference is a possible availability threat in our model. & Researchers observed interruption of reporting following a firmware-maintenance state change. \\
+Elevation of privilege & The reviewed physical attacks assume access to the hardware. & Unauthorised access to maintenance and pairing functions crossed the intended trust boundary. \\
+\bottomrule
+\end{tabularx}
 \end{table}
-

@@ -9,7 +9,7 @@ the four research questions.
 \emph{RQ1.} In both systems, a passive observer receives the tag's
 advertisements: an address, status information and a rotating identifier,
 the public key for Apple and the privacy ID for Samsung. None of these
-advertisements contains the tag's location. On the SmartTag, an observer
+advertisements contains the tag's location. On earlier SmartTag firmware studied by Yu et al., an observer
 who connects to the tag can also read its permanent identity address
 (Section~\ref{sec:res-samsung}).
 
@@ -20,8 +20,7 @@ observed a transition between two identities, which we could link to our
 tag only through the controlled setup and the radio context, not through a
 shared device-specific field (Section~\ref{sec:airtag-measurements}). On the SmartTag,
 privacy IDs can reappear from the small pool, and the privacy ID stays the
-same for a whole day in overmature lost mode. Samsung itself can link all
-the reports of a tag, unlike Apple.
+same for a whole day in overmature lost mode. Samsung holds the keys needed to associate registered tags with their rotating privacy IDs.
 
 \emph{RQ3.} Both vendors rely on rotating identifiers and on unwanted
 tracking detection. Apple also encrypts location reports so that only the
@@ -37,8 +36,9 @@ firmware-update mode and an unintended pairing reveal a permanent
 identifier, and the anti-tracking module only detects a tag once it has
 been away from its owner for more than 24~hours, and misses custom trackers.
 
-Overall, a robust offline-finding system must protect the identity of the
-device, the confidentiality and integrity of reports, the tag's firmware, and
-the safety of people tracked without their consent. A natural next step would
-be to repeat our measurements with several similar tags nearby, to test how
-reliably an observer can link identities across a rotation.
+Our next experiment would use several independently labelled AirTags to measure how often a passive observer associates two addresses correctly across a rotation. For someone
+carrying a hidden tag, the relevant outcomes are whether a warning arrives
+and how long it takes. The published detectors used repeated observations
+and evidence of movement. Comparing warning times and missed detections
+would require matched routes and software versions on both systems.
+

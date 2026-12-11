@@ -1,0 +1,29 @@
+\section{Reproducing the E2 analysis}
+\label{app:e2}
+We used a single uninterrupted session to compare the final observation
+under address A with the first under B. From the root of our
+\href{https://github.com/ulb-master-cybersec/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/tree/fc79c7ebf57b3c4bc3caf8d0b82f65905dafec74/experiments/E2}{experiment repository at the revision used here}, run:
+\begin{verbatim}
+python3 experiments/E2/analyze_e2.py experiments/E2/raw/E2_01.zip
+\end{verbatim}
+The script reads the archived CSV, checks its checksum and prints a JSON
+summary. A and B label the two most frequent valid candidate addresses.
+
+\begin{center}\small
+\begin{tabularx}{.94\linewidth}{X r}
+\toprule Selection or check & Recorded result \\
+\midrule
+All logged reports & 4,951,884 \\
+Long-format matches before validation & 35,927 \\
+Long-format reports with valid address and length & 35,924 \\
+Distinct valid candidate addresses & 16 \\
+Reports under A and B & 32,591 \\
+Time from last A to first B (host monotonic clock) & 1.847 s \\
+Trailing-byte changes within A or B & 94 \\
+Intervals between successive changes within a sequence & 92 \\
+\bottomrule
+\end{tabularx}\end{center}
+We calculate intervals separately for A and B. The last change under A and
+the first under B do not form a within-sequence interval. Source files for the
+scanner, serial logger and analysis are available alongside the data in the
+linked revision.

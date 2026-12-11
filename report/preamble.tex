@@ -15,8 +15,21 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
 \usepackage{float}
-\usepackage[font=small,labelfont=bf,skip=14pt]{caption}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
 \usepackage{tabularx}
-\setlength{\floatsep}{28pt plus 6pt minus 4pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
 \setlength{\textfloatsep}{16pt plus 4pt minus 4pt}
-\setlength{\intextsep}{20pt plus 4pt minus 4pt}
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+
+
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{.6em}{}
+\titleformat{\paragraph}[runin]{\normalsize\itshape}{}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{1.1ex plus .3ex}{.55em}
+\captionsetup{labelfont=bf,labelsep=period}
+\captionsetup[table]{position=top}
+\renewcommand{\arraystretch}{1.13}
+\pagestyle{plain}
+\raggedbottom

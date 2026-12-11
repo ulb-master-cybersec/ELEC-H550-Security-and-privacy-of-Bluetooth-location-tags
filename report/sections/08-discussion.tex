@@ -25,27 +25,55 @@ while a safety detector needs evidence that the same object remains near
 someone over time. Our receiver measured advertisements. Evaluating
 these safety alerts would require a separate experiment.
 
-\paragraph{Comparison of the two systems.}
-Table~\ref{tab:comparative-security} summarises how the two systems differ,
-based on the results of Section~\ref{sec:results}.
- 
-\begin{table}[H]
-  \centering
-  \small
-  \begin{tabularx}{\textwidth}{l X X}
-    \toprule
-    \textbf{Security dimension} & \textbf{Apple AirTag (studied implementation)} & \textbf{Samsung SmartTag (studied implementation)} \\
-    \midrule
-    Advertised identity & Rotating P-224 public key, partly encoded in the BLE address & Privacy ID taken from a pool of 1000~IDs, and a separate random BLE address \\
-    Beacon-origin authentication & Finder-side authenticity gap documented for custom beacons & Truncated symmetric checksum; a fake SmartTag built with the shared secret of one's own tag is still accepted \\
-    Report confidentiality and trust & Owner-side decryption of encrypted reports in the intended model & The server can compute the privacy IDs of every tag, so Samsung can link all the reports of a tag \\
-    Local linkability & Same advertised identity recognisable within its use period & Privacy IDs reappear from the small pool; GATT, firmware-update mode and pairing reveal a permanent identifier \\
-    Identifier rotation & Approximately daily for the separated AirTag in early observations & Every 15~minutes in lost mode; privacy ID once a day in overmature lost mode \\
-    Unwanted-tracking detection & Phone observation-based alerts and tag acoustic warning; custom-beacon weaknesses documented & Privacy-ID-based detector, effective only for overmature tags and blind to custom trackers; ringing through the server \\
-    Embedded attacks & Physical nRF fault injection and firmware modification; update downgrade demonstrated & Firmware-update (DFU) reboot reveals the identity address and resets the aging counter; no physical attack studied \\
-    Evidence basis & \citet{catley2021airtag,mayberry2023blind,briggs2022bledoubt,roth2022airtag,chen2025tracking,alamleh2026securing} & \citet{yu2024samsung} \\
-    \bottomrule
-  \end{tabularx}
-  \caption{Comparative security properties. All findings are scoped to the studied implementations and do not assert current exploitability.}
-  \label{tab:comparative-security}
+
+\subsection{Detection of unwanted tracking}
+\label{sec:alert-decision}
+A phone must associate repeated sightings with an unfamiliar tag and decide
+whether their locations are consistent with the user carrying it. A single
+sighting gives evidence of proximity. Later sightings along the same route
+supply evidence of shared movement.
+
+\paragraph{Apple Find My, iOS 15.2.}
+\citet[\S3]{heinrich2022airguard} found that the phone recorded nearby
+Find My devices along with time and location. A general filter considered
+how recently a candidate was seen, how long it had accompanied the phone
+and how far the phone had travelled. A visit-based detector also compared
+devices present at successive visits. The resulting notification indicated
+a possible tracking device. It could not establish why the device was
+there. AirGuard was the authors' separate Android implementation.
+BLE-Doubt was another independent detector. Its precision and recall in
+Section~\ref{sec:results} describe its own classifier and dataset.
+
+\paragraph{Samsung Find My Mobile, version 7.2.25.14.}
+The detector grouped advertisements by privacy ID and evaluated elapsed
+time and distance travelled. The association depended on how long the tag
+kept broadcasting that ID. Yu et al. found that the ID persisted long
+enough in the overmature lost state for the detector to use those
+observations~\citep[\S4.4]{yu2024samsung}. Time away from the owner
+determines the tag's state. Time observed near another person contributes
+to that person's alert. The separation interval alone therefore gives no alert time for a particular user.
+
+\subsection{Comparison by threat model}
+\begin{table}[htbp]\centering\small
+\caption{Comparison by privacy property in the studied implementations~\citep{yu2024samsung,mayberry2023blind,heinrich2022airguard}.}
+\label{tab:comparative-security}
+\begin{tabularx}{\linewidth}{p{.21\linewidth} X X}
+\toprule Property & Apple Find My & Samsung Offline Finding \\
+\midrule
+Local recognition & Advertised key and address permit recognition during a stable period. & Privacy IDs may recur, and their lifetime depends on tag state. \\
+Beacon authenticity & The studied finders accepted custom beacons. & A symmetric checksum protected the advertisement, but the study documented custom devices accepted by the network. \\
+Report contents & The finder encrypts its location to the advertised key. The matching private key is held on the owner side. & In the flow analysed by Yu et al., the helper sends its location and the privacy ID to Samsung's service. \\
+Association by vendor & The tag's key-generation secret is not disclosed to the vendor in the studied design. This alone does not quantify linkage through other metadata. & The vendor holds the material needed to map a registered tag to its privacy IDs across rotations. \\
+Safety of a person carrying a tag & Historical iOS analysis documents general and visit-based detection. & The studied detector requires repeated observations under the same privacy ID. \\
+Embedded protections & Researchers demonstrated physical debug-protection failures and acceptance of older signed firmware under specific conditions. & Maintenance and pairing exposed persistent identity information in the tested firmware. \\
+\bottomrule\end{tabularx}
 \end{table}
+
+Against a vendor trying to associate reports with a registered tag, the
+studied Apple design exposes less identifying key material. For a person
+carrying an unwanted tag, the relevant outcomes are time to warning,
+missed detections and false alerts. Ranking the two systems on that
+criterion would require comparable phones, routes, background conditions
+and software versions. Our stationary receiver measured none of those
+outcomes. For a nearby observer, our direct evidence concerns a single
+AirTag transition. The SmartTag evidence comes from the literature.

@@ -1,11 +1,15 @@
 % !TeX root = ../main.tex
 \subsection{Literature and evidence}
 
-We reviewed technical and scientific analyses of Apple's Find My and
-Samsung's Offline Finding alongside work on BLE traceability. We compared the
-information available at each interface, the observer's capabilities, the
-protections and the limitations reported for the versions studied. We use our
-capture data to assess what is observable in our own setup.
+Our starting point was the SmartTag protocol study by \citet{yu2024samsung}.
+For Find My we selected work that documents the advertised fields, the
+handling of location reports or a measured safety outcome. We included
+general BLE studies where they explain how an observer might associate
+two sightings across an address change~\citep{becker2019tracking,wu2024traceability}.
+Catley's technical investigation helps us interpret the AirTag format.
+For each comparison we distinguish protocol design, behaviour measured on
+a particular version, and inference from our own trace. This is a focused
+review of the four research questions.
 
 \subsection{Passive BLE measurements}
 
@@ -32,5 +36,4 @@ For E2, we used the two most frequently reported candidate addresses after
 excluding malformed matching records. Around their transition we compared the
 gap measured on the host's monotonic clock with the typical inter-report
 interval and checked for competing candidates and for shared or changing
-payload fields. The capture notes
-and analysis script are in the repository under \path{experiments/}.
+payload fields. Appendix~\ref{app:e2} gives the analysis command and validation counts.

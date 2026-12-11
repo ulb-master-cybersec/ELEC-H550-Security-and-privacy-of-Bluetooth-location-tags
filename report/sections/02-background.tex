@@ -73,7 +73,9 @@ The relevant distinction is that the reported position is the finder's estimated
 \begin{table}[H]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{l X}
+  \caption{Semantic layout of the long Find My advertisement, based on~\citep{catley2021airtag,mayberry2023blind,chen2025tracking}. Short Apple advertisements of the same message family must not automatically be classified as genuine AirTags.}
+  \label{tab:long-findmy-layout}
+\begin{tabularx}{\textwidth}{l X}
     \toprule
     \textbf{Field} & \textbf{Role} \\
     \midrule
@@ -85,8 +87,7 @@ The relevant distinction is that the reported position is the finder's estimated
     Hint / trailing field & Additional field; its complete purpose was not established in Catley's early investigation. \\
     \bottomrule
   \end{tabularx}
-  \caption{Semantic layout of the long Find My advertisement, based on~\citep{catley2021airtag,mayberry2023blind,chen2025tracking}. Short Apple advertisements of the same message family must not automatically be classified as genuine AirTags.}
-  \label{tab:long-findmy-layout}
+  
 \end{table}
 
 Tag states and rotating identifiers. Catley identifies nine operating states or activities in the original AirTag software~\citep{catley2021airtag}. These include persistent registration and connection conditions as well as transient actions, and should not be interpreted as an exhaustive, mutually exclusive firmware state machine. Table~\ref{tab:airtag-states} describes the observations.
@@ -94,7 +95,9 @@ Tag states and rotating identifiers. Catley identifies nine operating states or 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabularx}{\textwidth}{l X}
+  \caption{AirTag states reported by Catley~\citep{catley2021airtag}. The internal lost state is not equivalent to manually marking an item as lost in the Find My application.}
+  \label{tab:airtag-states}
+\begin{tabularx}{\textwidth}{l X}
     \toprule
     \textbf{State/activity} & \textbf{Description} \\
     \midrule
@@ -109,8 +112,7 @@ Tag states and rotating identifiers. Catley identifies nine operating states or 
     Precision finding & UWB ranging is used for local owner-directed finding. \\
     \bottomrule
   \end{tabularx}
-  \caption{AirTag states reported by Catley~\citep{catley2021airtag}. The internal lost state is not equivalent to manually marking an item as lost in the Find My application.}
-  \label{tab:airtag-states}
+  
 \end{table}
 
 % FIGURE 3 — Conceptual operating states

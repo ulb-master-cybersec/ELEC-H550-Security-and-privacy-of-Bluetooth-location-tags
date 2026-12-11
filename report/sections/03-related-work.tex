@@ -1,6 +1,13 @@
 % !TeX root = ../main.tex
 % Compare relevant primary research, including assumptions and limitations.
 
+\subsection{Samsung Offline Finding}
+\citet{yu2024samsung} reconstruct registration, reporting and unwanted-tracking
+detection from firmware, applications and observed traffic. Their analysis
+lets us distinguish what a nearby receiver can see from what the service
+operator can associate using registration keys. We use their version-specific
+findings as our SmartTag evidence.
+
 \subsection{Apple}
 
 Catley's reverse-engineering investigation~\citep{catley2021airtag} documents the physical components, operating states and radio interfaces of the original AirTag. Roth et al.~\citep{roth2022airtag} extend this work with experiments on the hardware protection of the nRF52832, firmware modification and the wireless update mechanism. Together, these sources establish the embedded-system foundations for the present analysis. Catley's document is a technical investigation rather than a peer-reviewed publication.

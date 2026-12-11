@@ -29,9 +29,9 @@ To address unwanted tracking, Item Safety Alerts (ISAs) seek evidence that an un
 
 \paragraph{\textbf{Attack 5: beacon spoofing and false location reporting.}} Alamleh et al. experimentally investigate whether impersonating the BLE advertisements of a legitimate tracker can mislead its owner. In their AirTag experiment, a false geographical location temporarily appeared in the Find My application before the interface returned to the actual position. This demonstrates that the cryptographic protection of location reports does not necessarily establish a reliable association between the advertised identity and the physical location of the original tracker. The authors also investigated the manipulation of helper-device coordinates, although their GPS spoofing experiment using an iPhone in Developer Mode did not successfully deliver falsified locations to Apple's infrastructure. These results distinguish demonstrated beacon-origin and location-integrity weaknesses from other potential attacks whose effectiveness remains dependent on additional security controls. The experiment was conducted on an AirTag model A2187 running firmware version 2.0.73.~\citep{alamleh2026securing}.
 
-\paragraph{Evaluation of detection limitations:} Briggs and Geeng propose a topological classifier that identifies suspicious BLE devices by analysing the continuity, duration and spatial extent of their observed trajectories.
+\paragraph{Independent detector: BLE-Doubt.} Briggs and Geeng propose a topological classifier that identifies suspicious BLE devices by analysing the continuity, duration and spatial extent of their observed trajectories.
 
- On their mixed-device validation dataset, the classifier achieved a precision of 0.94, a recall of 0.92 and an F1 score of 0.93. However, in four additional experiments involving AirTags, precision ranged from 0.015 to 1.0, while recall remained at 1.0.
+ On the BLE-Doubt mixed-device validation dataset, the classifier achieved a precision of 0.94, a recall of 0.92 and an F1 score of 0.93. However, in four additional experiments involving AirTags, precision ranged from 0.015 to 1.0, while recall remained at 1.0.
 
  The authors attribute the low precision to the difficulty of distinguishing AirTags from other Apple devices sharing similar advertisement formats. These results illustrate the limitations of relying solely on BLE observations for unwanted-tracking detection. However, the limited dataset prevents generalisation to all environments or device configurations~\citep{briggs2022bledoubt}.
 
@@ -49,7 +49,15 @@ The authors implemented and evaluated a proof of concept. However, Blind My rema
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{0.95}
 
-  \begin{tabularx}{\linewidth}{
+  \caption{Summary of the five attack classes identified
+  in the reviewed literature
+  \citep{mayberry2023blind,roth2022airtag,
+  chen2025tracking,alamleh2026securing}.
+  The findings apply to the studied implementations
+  and do not establish current exploitability.}
+
+  \label{tab:attack-classes}
+\begin{tabularx}{\linewidth}{
     c
     p{0.25\linewidth}
     X
@@ -90,14 +98,7 @@ The authors implemented and evaluated a proof of concept. However, Blind My rema
     \bottomrule
   \end{tabularx}
 
-  \caption{Summary of the five attack classes identified
-  in the reviewed literature
-  \citep{mayberry2023blind,roth2022airtag,
-  chen2025tracking,alamleh2026securing}.
-  The findings apply to the studied implementations
-  and do not establish current exploitability.}
-
-  \label{tab:attack-classes}
+  
 \end{table}
 
 
@@ -131,40 +132,14 @@ given tag is present and, when one of its privacy IDs reappears, that the
 same tag has come back, but neither the owner's identity nor a permanent
 identifier of the tag.
 
-\textit{Attack~2: GATT server leaking the identity address (active).} The
-tag's GATT profile contains two characteristics that reveal its identity:
-\texttt{IDENTIFIER} holds the tag's identity address and
-\texttt{HASHED\_SERIAL\_NUMBER} its SHA-256 hash. Both values are static,
-unique to each tag and readable by any device that connects to
-it~\cite[\S4.1]{yu2024samsung}. Since this address is also the tag's serial
-number~\cite[\S3.1]{yu2024samsung}, it never changes: an attacker who
-connects to the tag at two different times reads the same value and can
-recognise the tag, even though its two temporary identifiers, the advertised
-address and the privacy ID, have rotated in between.
+\textit{Attack~2: GATT identity disclosure (active).}
+An observer who connected to the GATT server could read persistent identity information on the studied firmware. The value remained the same when the advertised address and privacy ID changed. This gave the observer a basis for recognising the device on a later connection. The privacy failure occurred at the connected interface, outside the broadcast format~\cite[\S4.1]{yu2024samsung}.
 
-\textit{Attack~3: DFU reboot (active).} The tag also exposes the Device
-Firmware Update (DFU) service of its nRF52 chipset, a default service
-provided for this chipset rather than part of Samsung's implementation.
-Enabling indication on its Buttonless DFU characteristic and writing
-\texttt{0x01} to it reboots the tag into DFU mode, where it advertises on its
-identity address plus one: the attacker only has to subtract one to obtain
-the tag's permanent address. If no firmware is received within about two
-minutes, the tag returns to lost mode but with its aging counter reset
-to~0 so the server rejects its locations as too old and the owner can no
-longer locate it through the OF network~\cite[\S4.1]{yu2024samsung}.
+\textit{Attack~3: firmware maintenance (active).}
+Yu et al. found that the maintenance state exposed an address related to the device's permanent identity. The state transition also disrupted the aging information used by the finding service. This affected both privacy and availability: the device could be recognised, and the owner could lose access to fresh location reports~\cite[\S4.1]{yu2024samsung}.
 
-\textit{Attack~4: unintended pairing (active, then passive).} Samsung does
-not use standard BLE pairing~\cite[\S3.1]{yu2024samsung}, yet a tag running
-firmware 1.02.06 appears to accept pairing requests in the unauthenticated
-Just Works mode. By pairing once with the tag, an attacker obtains its
-identity address and its IRK, the key from which the tag's resolvable
-private addresses are derived. From then on, the attacker no longer needs to
-connect: it only listens to the tag's advertisements and uses the IRK to
-recognise each new address as belonging to the same tag, which is more
-stealthy than attack~2. The IRK also appears to persist across reboots and
-account switching, so the attacker keeps this ability even after the tag is
-registered to another account~\cite[\S4.1]{yu2024samsung}. 
-
+\textit{Attack~4: unintended pairing (active, then passive).}
+On firmware 1.02.06, unintended pairing could disclose identity-resolving key material. The distinction from the GATT case matters: after the initial interaction, a receiver with that material could recognise later advertisements without another connection. The authors also observed persistence across reboots and account changes~\cite[\S4.1]{yu2024samsung}.
 
 \paragraph{RQ2: conditions for recognising a tag over time.}
 To recognise a tag over time, an observer must link two observations of
@@ -187,18 +162,12 @@ anti-tracking module: we infer that any third party with a Bluetooth receiver
 could also see the same ID for up to 24~hours and thus recognise an
 overmature tag during that time.
 
-\textit{The attacker's capabilities.} An active
-attacker can create its own identifier (attack~5). The
-\texttt{SUPPORTED\_CIPHER} characteristic, which holds the cipher used for
-BLE authentication (``AES128/CBC/PKCS7'' by default), is readable and
-writable, and a custom value overwrites the default one until the tag
-restarts. An attacker can therefore write a marker into it and later
-recognise the tag by reading it back, even though its addresses and privacy
-IDs have changed in the meantime~\cite[\S4.1]{yu2024samsung}. 
+\textit{Attack~5: persistent configuration marker (active).}
+In this case the identifying information originated with the observer. Yu et al. found that a configuration change remained distinguishable on a later connection, even after the advertised identifiers had rotated. The marker persisted until restart. This illustrates how access control on writable state can affect privacy as well as configuration integrity~\cite[\S4.1]{yu2024samsung}.
 
 \textit{The observer.} Samsung holds the key material needed to compute the
 privacy IDs of every registered tag, so it can link all the location reports
-of a lost tag, unlike Apple in Find My~\cite[\S4.3]{yu2024samsung}.
+of a lost tag~\cite[\S4.3]{yu2024samsung}.
 
 
 \paragraph{RQ3: protections implemented by Samsung.}
@@ -219,23 +188,14 @@ through the server~\cite[\S3.4, \S4.4]{yu2024samsung}.
 \paragraph{RQ4: limitations of these protections.}
 The privacy protections against unauthorised observers are bypassed as
 shown above. A passive observer can link a tag when one of its privacy IDs reappears from the small pool, and an active attacker can recognise a tag despite its changing addresses and privacy IDs through the GATT leaks, 
-the DFU reboot, the stolen IRK or the \texttt{SUPPORTED\_CIPHER} marker~\cite[\S4.1]{yu2024samsung}. The anti-stalking protection has two
+the DFU reboot, the disclosed IRK or the configuration marker~\cite[\S4.1]{yu2024samsung}. The anti-stalking protection has two
 major limitations~\cite[\S4.4, \S5]{yu2024samsung}. First, it introduces a
 24-hour delay: since the anti-tracking module only links a tag through its privacy ID,
 it only recognises tags in overmature lost mode, which a tag reaches only
 after more than 24~hours away from its owner's phone. Until then, the tag is
 never flagged, however long it has been with its victim; the authors note that this
 ``provides ample time for the attacker to achieve its
-target''~\cite[\S5]{yu2024samsung}. Second, custom trackers evade it~\cite[\S4.4]{yu2024samsung}. Offline
-Samsung phones also broadcast privacy IDs so that they can be found, but the
-module ignores them. A custom BLE device that emulates an offline phone is
-therefore located by the network but never flagged. Alternatively, when registering a tag of their own,
-the authors intercepted the traffic between their own phone and the server.
-Since the server sends the tag's shared secret to the owner's phone, they
-obtained it this way, without having to extract any key from the tag's
-hardware. A stalker can do the same with their own tag and build a fake SmartTag whose privacy
-IDs are valid but rotate quickly, so the module never links them and the
-tag is never flagged. Finally, the authors disclosed these issues to Samsung, but only part of
+target''~\cite[\S5]{yu2024samsung}. Second, the researchers demonstrated that the finding network accepted some custom devices that the unwanted-tracking detector failed to flag. This limited the coverage of the safety mechanism in the tested software~\cite[\S4.4]{yu2024samsung}. Finally, the authors disclosed these issues to Samsung, but only part of
 them were fixed in firmware 1.04.01: \texttt{IDENTIFIER} now only returns the
 serial number to authenticated devices and the unintended pairing was fixed,
 whereas the privacy ID pool keeps the same size, the DFU service remains
@@ -263,13 +223,12 @@ sessions without recording a transition between addresses.
 
 \paragraph{E2: a transition during continuous observation.}
 Over 24\,h 04\,min 51\,s, we logged 4{,}951{,}884 scan reports.
-Of these, 35{,}924 valid reports matched the long Find My format, and
+Of these, 35{,}927 reports matched the long Find My format. After validating the address and payload length, we retained 35{,}924 reports from 16 addresses. Of these,
 32{,}591 used one of the two dominant candidate addresses (24{,}509 for
 A and 8{,}082 for B). The final A report and the first B report were
 1.85\,s apart, close to the typical 2.01\,s gap within each
 address's reports. Median RSSI was $-64$\,dBm in the minute on
-each side of the transition. No other long Find My candidate was reported
-within five minutes of the final A report.
+each side of the transition. In the five minutes on either side of the final A report, A and B were the only valid long-format candidate addresses we observed.
 
 At the transition, all six address bytes and payload offsets 7--30
 changed (Figure~\ref{fig:e2-byte-changes}). Offsets 0--6 stayed the same and
