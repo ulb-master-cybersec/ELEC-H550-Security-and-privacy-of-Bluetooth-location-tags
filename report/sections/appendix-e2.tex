@@ -1,29 +1,65 @@
 \section{Reproducing the E2 analysis}
 \label{app:e2}
-We used a single uninterrupted session to compare the final observation
-under address A with the first under B. From the root of our
-\href{https://github.com/ulb-master-cybersec/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/tree/fc79c7ebf57b3c4bc3caf8d0b82f65905dafec74/experiments/E2}{experiment repository at the revision used here}, run:
+
+The source code, experimental data and analysis scripts used in this
+project are available in our GitHub repository~\citep{projectrepository}.
+The files associated with experiment E2 can be found at the following
+address:
+
+\begin{flushleft}
+\footnotesize
+\url{https://github.com/ulb-master-cybersec/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/tree/main/experiments/E2}
+\end{flushleft}
+
+The results reported in this appendix correspond to commit
+\texttt{fc79c7e}. We provide this identifier to allow the analysis
+to be reproduced if the repository is updated.
+
+\subsection{Running the analysis}
+
+From the root directory of the repository, the analysis can be
+reproduced using Python~3 with the following command:
+
 \begin{verbatim}
 python3 experiments/E2/analyze_e2.py experiments/E2/raw/E2_01.zip
 \end{verbatim}
-The script reads the archived CSV, checks its checksum and prints a JSON
-summary. A and B label the two most frequent valid candidate addresses.
 
-\begin{center}\small
-\begin{tabularx}{.94\linewidth}{X r}
-\toprule Selection or check & Recorded result \\
-\midrule
-All logged reports & 4,951,884 \\
-Long-format matches before validation & 35,927 \\
-Long-format reports with valid address and length & 35,924 \\
-Distinct valid candidate addresses & 16 \\
-Reports under A and B & 32,591 \\
-Time from last A to first B (host monotonic clock) & 1.847 s \\
-Trailing-byte changes within A or B & 94 \\
-Intervals between successive changes within a sequence & 92 \\
-\bottomrule
-\end{tabularx}\end{center}
-We calculate intervals separately for A and B. The last change under A and
-the first under B do not form a within-sequence interval. Source files for the
-scanner, serial logger and analysis are available alongside the data in the
-linked revision.
+The script reads the archived CSV file directly, verifies its
+SHA-256 checksum and produces a JSON summary. We use A and B to
+denote the two most frequently observed valid candidate addresses.
+
+\subsection{Expected results}
+
+Table~\ref{tab:e2-reproduction} summarises the values obtained
+from our original recording.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Reference values for the reproduction of experiment E2.}
+  \label{tab:e2-reproduction}
+  \begin{tabularx}{\linewidth}{X r}
+    \toprule
+    \textbf{Measurement} & \textbf{Result} \\
+    \midrule
+    Total BLE scan reports & 4,951,884 \\
+    Long-format matches before validation & 35,927 \\
+    Valid long-format reports & 35,924 \\
+    Distinct valid candidate addresses & 16 \\
+    Reports associated with A and B & 32,591 \\
+    Time between the last A and first B reports & 1.847\,s \\
+    Trailing-byte changes within A or B & 94 \\
+    Intervals between successive changes & 92 \\
+    Median interval between successive changes & 899.973\,s \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+We calculated the intervals between successive trailing-byte changes
+separately for each address. The 72 changes observed under A and the
+22 changes observed under B therefore yield 71 and 21 intervals,
+respectively.
+
+The repository also contains the ESP32-S3 scanner firmware, the
+serial logging script and the procedure used to regenerate
+Figure~\ref{fig:e2-byte-changes}.
