@@ -1,37 +1,24 @@
 \section{Reproducing the E2 analysis}
 \label{app:e2}
 
-The source code, experimental data and analysis scripts used in this
-project are available in our GitHub repository~\citep{projectrepository}.
-The files associated with experiment E2 can be found at the following
-address:
+Our repository contains the scanner firmware, the serial logger, the data
+and the scripts used to produce Figure~\ref{fig:e2-byte-changes} and
+Table~\ref{tab:e2-reproduction}~\citep{projectrepository}.
 
 \begin{flushleft}
 \footnotesize
 \url{https://github.com/ulb-master-cybersec/ELEC-H550-Security-and-privacy-of-Bluetooth-location-tags/tree/main/experiments/E2}
 \end{flushleft}
 
-The results reported in this appendix correspond to commit
-\texttt{fc79c7e}. We provide this identifier to allow the analysis
-to be reproduced if the repository is updated.
-
-\subsection{Running the analysis}
-
-From the root directory of the repository, the analysis can be
-reproduced using Python~3 with the following command:
+To reproduce our results, run the following command from the repository
+root at commit \texttt{fc79c7e}:
 
 \begin{verbatim}
 python3 experiments/E2/analyze_e2.py experiments/E2/raw/E2_01.zip
 \end{verbatim}
 
-The script reads the archived CSV file directly, verifies its
-SHA-256 checksum and produces a JSON summary. We use A and B to
-denote the two most frequently observed valid candidate addresses.
-
-\subsection{Expected results}
-
-Table~\ref{tab:e2-reproduction} summarises the values obtained
-from our original recording.
+The script verifies the CSV's SHA-256 checksum and prints a JSON summary.
+A and B denote the two most frequent valid candidate addresses.
 
 \begin{table}[H]
   \centering
@@ -59,7 +46,3 @@ We calculated the intervals between successive trailing-byte changes
 separately for each address. The 72 changes observed under A and the
 22 changes observed under B therefore yield 71 and 21 intervals,
 respectively.
-
-The repository also contains the ESP32-S3 scanner firmware, the
-serial logging script and the procedure used to regenerate
-Figure~\ref{fig:e2-byte-changes}.

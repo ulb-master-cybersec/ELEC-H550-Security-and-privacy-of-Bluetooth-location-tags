@@ -135,10 +135,10 @@ identifier of the tag.
 \textit{Attack~2: GATT identity disclosure (active).}
 An observer who connected to the GATT server could read persistent identity information on the studied firmware. The value remained the same when the advertised address and privacy ID changed. This gave the observer a basis for recognising the device on a later connection. The privacy failure occurred at the connected interface, outside the broadcast format~\cite[\S4.1]{yu2024samsung}.
 
-\textit{Attack~3: firmware maintenance (active).}
+\textit{Attack~3: Device Firmware Update (DFU) reboot (active).}
 Yu et al. found that the maintenance state exposed an address related to the device's permanent identity. The state transition also disrupted the aging information used by the finding service. This affected both privacy and availability: the device could be recognised, and the owner could lose access to fresh location reports~\cite[\S4.1]{yu2024samsung}.
 
-\textit{Attack~4: unintended pairing (active, then passive).}
+\textit{Attack~4: unintended pairing and IRK disclosure (active, then passive).}
 On firmware 1.02.06, unintended pairing could disclose identity-resolving key material. The distinction from the GATT case matters: after the initial interaction, a receiver with that material could recognise later advertisements without another connection. The authors also observed persistence across reboots and account changes~\cite[\S4.1]{yu2024samsung}.
 
 \paragraph{RQ2: conditions for recognising a tag over time.}
@@ -162,7 +162,7 @@ anti-tracking module: we infer that any third party with a Bluetooth receiver
 could also see the same ID for up to 24~hours and thus recognise an
 overmature tag during that time.
 
-\textit{Attack~5: persistent configuration marker (active).}
+\textit{Attack~5: \texttt{SUPPORTED\_CIPHER} configuration marker (active).}
 In this case the identifying information originated with the observer. Yu et al. found that a configuration change remained distinguishable on a later connection, even after the advertised identifiers had rotated. The marker persisted until restart. This illustrates how access control on writable state can affect privacy as well as configuration integrity~\cite[\S4.1]{yu2024samsung}.
 
 \textit{The observer.} Samsung holds the key material needed to compute the
@@ -186,9 +186,13 @@ time and distance thresholds, and a suspicious tag can be made to ring
 through the server~\cite[\S3.4, \S4.4]{yu2024samsung}.
 
 \paragraph{RQ4: limitations of these protections.}
-The privacy protections against unauthorised observers are bypassed as
-shown above. A passive observer can link a tag when one of its privacy IDs reappears from the small pool, and an active attacker can recognise a tag despite its changing addresses and privacy IDs through the GATT leaks, 
-the DFU reboot, the disclosed IRK or the configuration marker~\cite[\S4.1]{yu2024samsung}. The anti-stalking protection has two
+A passive observer may recognise a tag when a privacy ID reappears
+(attack~1). The active cases involve GATT identity disclosure (attack~2),
+the DFU reboot (attack~3), IRK disclosure during unintended pairing
+(attack~4) and the \texttt{SUPPORTED\_CIPHER} configuration marker
+(attack~5)~\cite[\S4.1]{yu2024samsung}.
+
+The anti-stalking protection has two
 major limitations~\cite[\S4.4, \S5]{yu2024samsung}. First, it introduces a
 24-hour delay: since the anti-tracking module only links a tag through its privacy ID,
 it only recognises tags in overmature lost mode, which a tag reaches only
