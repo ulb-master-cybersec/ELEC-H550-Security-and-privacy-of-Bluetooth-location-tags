@@ -27,7 +27,7 @@ To address unwanted tracking, Item Safety Alerts (ISAs) seek evidence that an un
 
 \paragraph{\textbf{Attack 4: firmware downgrade.}} Roth et al. demonstrate that the AirTag's wireless firmware update process can accept older signed firmware images under specific conditions. Although digital signatures verify that firmware originates from an authorised signing process, they do not necessarily guarantee that the installed version is sufficiently recent. Consequently, downgrading firmware may undermine security improvements introduced by subsequent updates. The demonstrated attack requires an AirTag paired with the attacker and access to the relevant update process. For the U1 chip, the older firmware must also remain signed by Apple. This result identifies a limitation in firmware freshness rather than an arbitrary remote firmware modification vulnerability~\citep{roth2022airtag}.
 
-\paragraph{\textbf{Attack 5: beacon spoofing and false location reporting.}} Alamleh et al. experimentally investigate whether impersonating the BLE advertisements of a legitimate tracker can mislead its owner. In their AirTag experiment, a false geographical location temporarily appeared in the Find My application before the interface returned to the actual position. This demonstrates that the cryptographic protection of location reports does not necessarily establish a reliable association between the advertised identity and the physical location of the original tracker. The authors also investigated the manipulation of helper-device coordinates, although their GPS spoofing experiment using an iPhone in Developer Mode did not successfully deliver falsified locations to Apple's infrastructure. These results distinguish demonstrated beacon-origin and location-integrity weaknesses from other potential attacks whose effectiveness remains dependent on additional security controls. The experiment was conducted on an AirTag model A2187 running firmware version 2.0.73.~\citep{alamleh2026securing}.
+\paragraph{\textbf{Attack 5: beacon spoofing and false location reporting.}} Alamleh et al. experimentally investigate whether impersonating the BLE advertisements of a legitimate tracker can mislead its owner. In their AirTag experiment, a false geographical location temporarily appeared in the Find My application before the interface returned to the actual position. This demonstrates that the cryptographic protection of location reports does not necessarily establish a reliable association between the advertised identity and the physical location of the original tracker. The authors also investigated the manipulation of helper-device coordinates, although their GPS spoofing experiment using an iPhone in Developer Mode did not successfully deliver falsified locations to Apple's infrastructure. These results distinguish demonstrated beacon-origin and location-integrity weaknesses from other potential attacks whose effectiveness remains dependent on additional security controls. The experiment was conducted on an AirTag model A2187 running firmware version 2.0.73~\citep{alamleh2026securing}.
 
 \paragraph{Independent detector: BLE-Doubt.} Briggs and Geeng propose a topological classifier that identifies suspicious BLE devices by analysing the continuity, duration and spatial extent of their observed trajectories.
 
@@ -36,7 +36,7 @@ To address unwanted tracking, Item Safety Alerts (ISAs) seek evidence that an un
  The authors attribute the low precision to the difficulty of distinguishing AirTags from other Apple devices sharing similar advertisement formats. These results illustrate the limitations of relying solely on BLE observations for unwanted-tracking detection. However, the limited dataset prevents generalisation to all environments or device configurations~\citep{briggs2022bledoubt}.
 
 \paragraph{Proposed mitigation: \textbf{Blind My}.} Mayberry et al. propose Blind My, a cryptographic extension of the Find My protocol designed to prevent the unrestricted generation of valid beacon identities.
- 
+
 The protocol uses partially blind signatures to authorise one public key per registered tag and time period, without allowing the server to directly associate the authorised key with a particular tag registration. The validity of these keys is enforced when location reports are retrieved.
 
 By restricting the number of authorised identities, Blind My addresses the mismatch between identifier rotation and unwanted-tracking detection identified in attacks~1 and~2, while preserving the intended privacy properties of the offline finding protocol.
@@ -98,7 +98,7 @@ The authors implemented and evaluated a proof of concept. However, Blind My rema
     \bottomrule
   \end{tabularx}
 
-  
+
 \end{table}
 
 
@@ -117,11 +117,11 @@ intercepted traffic, since the authors had no access to its
 code~\cite[\S3, \S3.1, \S4.4]{yu2024samsung}.
 
 
-\paragraph{RQ1: information obtained by an unauthorised observer.}
+\paragraph{\textbf{RQ1: information obtained by an unauthorised observer.}}
 The scenario considered by \citet[\S4.1]{yu2024samsung} is a neighbour who
 observes a tag, passively or actively, to learn its owner's daily schedule.
 
-\textit{Attack~1: small privacy ID pool (passive).} A lost tag broadcasts its
+\paragraph{\textbf{Attack~1: small privacy ID pool (passive).}} A lost tag broadcasts its
 state, its aging counter and a privacy ID that rotates every 15~minutes,
 drawn from a pool of 1000~IDs, and a passive observer within BLE range can
 read all of these fields. Because the pool is small, the same privacy ID is
@@ -132,16 +132,26 @@ given tag is present and, when one of its privacy IDs reappears, that the
 same tag has come back, but neither the owner's identity nor a permanent
 identifier of the tag.
 
-\textit{Attack~2: GATT identity disclosure (active).}
-An observer who connected to the GATT server could read persistent identity information on the studied firmware. The value remained the same when the advertised address and privacy ID changed. This gave the observer a basis for recognising the device on a later connection. The privacy failure occurred at the connected interface, outside the broadcast format~\cite[\S4.1]{yu2024samsung}.
+\paragraph{\textbf{Attack~2: GATT identity disclosure (active).}} Two characteristics of the tag's GATT server, \texttt{IDENTIFIER} and
+\texttt{HASHED\_SERIAL\_NUMBER}, hold the tag's identity address and its
+SHA-256 hash. Both values are static, unique to each tag and readable by any
+device that connects to it. An observer who connects at two different times
+reads the same value, even though the advertised address and privacy ID have
+rotated in between, and can therefore recognise the
+tag~\cite[\S4.1]{yu2024samsung}.
 
-\textit{Attack~3: Device Firmware Update (DFU) reboot (active).}
-Yu et al. found that the maintenance state exposed an address related to the device's permanent identity. The state transition also disrupted the aging information used by the finding service. This affected both privacy and availability: the device could be recognised, and the owner could lose access to fresh location reports~\cite[\S4.1]{yu2024samsung}.
+\paragraph{\textbf{Attack~3: Device Firmware Update (DFU) reboot (active).}} The tag exposes the DFU service of its nRF52 chipset. Without
+authenticating, an attacker can reboot the tag into DFU mode, where it
+advertises on its identity address plus one, which reveals its permanent
+address. If no firmware is received within about two minutes, the tag
+returns to lost mode with its aging counter reset to~0, so the server
+rejects its locations as too old and the owner can no longer locate it.
+This affects both privacy and availability~\cite[\S4.1]{yu2024samsung}.
 
-\textit{Attack~4: unintended pairing and IRK disclosure (active, then passive).}
+\paragraph{\textbf{Attack~4: unintended pairing and IRK disclosure (active, then passive).}}
 On firmware 1.02.06, unintended pairing could disclose identity-resolving key material. The distinction from the GATT case matters: after the initial interaction, a receiver with that material could recognise later advertisements without another connection. The authors also observed persistence across reboots and account changes~\cite[\S4.1]{yu2024samsung}.
 
-\paragraph{RQ2: conditions for recognising a tag over time.}
+\paragraph{\textbf{RQ2: conditions for recognising a tag over time.}}
 To recognise a tag over time, an observer must link two observations of
 it. This does not require an identifier that never changes. A tag has two
 temporary identifiers, its BLE address and its privacy ID, and it is enough
@@ -162,15 +172,22 @@ anti-tracking module: we infer that any third party with a Bluetooth receiver
 could also see the same ID for up to 24~hours and thus recognise an
 overmature tag during that time.
 
-\textit{Attack~5: \texttt{SUPPORTED\_CIPHER} configuration marker (active).}
-In this case the identifying information originated with the observer. Yu et al. found that a configuration change remained distinguishable on a later connection, even after the advertised identifiers had rotated. The marker persisted until restart. This illustrates how access control on writable state can affect privacy as well as configuration integrity~\cite[\S4.1]{yu2024samsung}.
-
 \textit{The observer.} Samsung holds the key material needed to compute the
 privacy IDs of every registered tag, so it can link all the location reports
 of a lost tag~\cite[\S4.3]{yu2024samsung}.
 
+\textit{The attacker's capabilities.} An active attacker does not need the
+tag's own identifiers: it can create its own (attack~5).
 
-\paragraph{RQ3: protections implemented by Samsung.}
+\paragraph{\textbf{Attack~5: \texttt{SUPPORTED\_CIPHER} configuration marker (active).}} This characteristic holds the cipher used for BLE authentication
+(``AES128/CBC/PKCS7'' by default) and is readable and writable by any
+connected device. An attacker can write a custom marker into it and later
+recognise the tag by reading it back, even after its addresses and privacy
+IDs have rotated. The marker persists until the tag
+restarts~\cite[\S4.1]{yu2024samsung}.
+
+
+\paragraph{\textbf{RQ3: protections implemented by Samsung.}}
 Most of these protections were introduced in
 Section~\ref{sec:bg-samsung}; we group them here by the threat they address.
 Against unauthorised observers, Samsung relies on four mechanisms: privacy
@@ -185,7 +202,7 @@ and an ownership check~\cite[\S3.1]{yu2024samsung}. Against unwanted tracking, h
 time and distance thresholds, and a suspicious tag can be made to ring
 through the server~\cite[\S3.4, \S4.4]{yu2024samsung}.
 
-\paragraph{RQ4: limitations of these protections.}
+\paragraph{\textbf{RQ4: limitations of these protections.}}
 A passive observer may recognise a tag when a privacy ID reappears
 (attack~1). The active cases involve GATT identity disclosure (attack~2),
 the DFU reboot (attack~3), IRK disclosure during unintended pairing
@@ -204,7 +221,7 @@ them were fixed in firmware 1.04.01: \texttt{IDENTIFIER} now only returns the
 serial number to authenticated devices and the unintended pairing was fixed,
 whereas the privacy ID pool keeps the same size, the DFU service remains
 vulnerable with no fix planned, and the update does not mention
-\texttt{SUPPORTED\_CIPHER}~\cite[\S1, \S4.5]{yu2024samsung}. 
+\texttt{SUPPORTED\_CIPHER}~\cite[\S1, \S4.5]{yu2024samsung}.
 
 \subsection{Passive measurements of our AirTag}
 \label{sec:airtag-measurements}
